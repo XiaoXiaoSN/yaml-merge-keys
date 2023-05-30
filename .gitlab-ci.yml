@@ -10,6 +10,7 @@ stages:
     - prep
     - build
     - test
+    - publish
 
 .rust_minimum:
     image: "rust:1.58"
@@ -304,3 +305,24 @@ mindeps-features:test:
         - mindeps-features:build
     needs:
         - mindeps-features:build
+
+publish:
+    extends:
+        - .rust_stable
+        - .cargo_publish_job
+        - .cargo_build_tags
+        - .run_automatically
+    dependencies: []
+    needs:
+        - audit-mindeps:build
+        - audit-newest:build
+        - clippy:build
+        - clippy-features:build
+        - mindeps:test
+        - mindeps-features:test
+        - nightly:test
+        - nightly-features:test
+        - stable:test
+        - stable-features:test
+        - tarpaulin:test
+        - tarpaulin-features:test
