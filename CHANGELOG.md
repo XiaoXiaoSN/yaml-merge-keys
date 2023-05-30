@@ -1,4 +1,4 @@
-# v0.6.0 (unreleased)
+# v0.6.0
 
   * `serde_yaml` 0.9 is now supported. 0.8 is no longer supported.
   * Re-export `serde_yaml` to be able to use it from dependent crates to prevent dependency hell.
