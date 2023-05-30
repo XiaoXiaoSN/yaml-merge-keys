@@ -298,7 +298,7 @@ macro_rules! assert_is_error {
     ( $doc:expr, $kind:path ) => {
         let _ = merge_keys($doc).unwrap_err();
 
-        /* XXX: irrerfutable
+        /* XXX: irrefutable
         if let $kind = err {
             // Expected error.
         } else {
