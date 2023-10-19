@@ -82,6 +82,25 @@ clippy-features:build:
         # Ignored advisories
         CARGO_AUDIT_ARGS: ""
 
+semver-checks:prep:
+    extends:
+        - .rust_stable
+        - .cargo_semver_checks_job
+        - .cargo_build_tags
+        - .run_automatically
+    variables:
+        CHANGELOG_PATH: CHANGELOG.md
+
+semver-checks:features:prep:
+    extends:
+        - .rust_stable
+        - .cargo_semver_checks_job
+        - .cargo_build_tags
+        - .run_automatically
+    variables:
+        CARGO_FEATURES: "--features serde_yaml"
+        CHANGELOG_PATH: CHANGELOG.md
+
 audit-mindeps:build:
     extends:
         - .rust_minimum
