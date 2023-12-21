@@ -1,3 +1,9 @@
+# v0.6.1 (unreleased)
+
+  * MSRV for the minimal build is now 1.60 and the `serde_yaml`-enabled build
+    is 1.64. This is to bump dependencies to ensure that RUSTSEC-2023-0075 is
+    fixed.
+
 # v0.6.0
 
   * `serde_yaml` 0.9 is now supported. 0.8 is no longer supported.
