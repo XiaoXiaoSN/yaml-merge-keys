@@ -19,7 +19,7 @@ lazy_static = "^1.1"
 thiserror = "^1.0"
 
 serde_yaml = { version = "~0.9.28", optional = true }
-yaml-rust = "~0.4.5"
+yaml-rust = { version = "~0.8", package = "yaml-rust2" }
 
 [package.metadata.docs.rs]
 features = [ "serde_yaml" ]
