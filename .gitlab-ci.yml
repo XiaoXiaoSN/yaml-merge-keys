@@ -13,16 +13,11 @@ stages:
     - publish
 
 .rust_minimum:
-    image: "rust:1.60"
+    image: "rust:1.70"
 
     variables:
         CARGO_UPDATE_POLICY: newest
         GIT_CLONE_PATH: $CI_BUILDS_DIR/rust
-
-.rust_minimum_features:
-    extends:
-        - .rust_minimum
-    image: "rust:1.64"
 
 .rust_stable:
     image: "rust:latest"
@@ -306,7 +301,7 @@ nightly-features:test:
 
 mindeps-features:build:
     extends:
-        - .rust_minimum_features
+        - .rust_minimum
         - .cargo_all_features
         - .cargo_build_job
         - .cargo_build_tags
@@ -319,7 +314,7 @@ mindeps-features:build:
 
 mindeps-features:test:
     extends:
-        - .rust_minimum_features
+        - .rust_minimum
         - .cargo_all_features
         - .cargo_test_job
         - .cargo_build_tags
