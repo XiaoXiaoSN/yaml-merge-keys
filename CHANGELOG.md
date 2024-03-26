@@ -1,4 +1,4 @@
-# v0.7.0 (unreleased)
+# v0.7.0
 
   * MSRV for the minimal build is now 1.70. This is to migrate to `yaml-rust2`
     instead of `yaml-rust`.
