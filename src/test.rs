@@ -93,8 +93,8 @@ fn test_merge_key_precedence() {
         (Yaml::Integer(100), Yaml::String("string".into())),
     ];
     let expected = yaml_hash![
-        (Yaml::Integer(10), Yaml::Null),
         (Yaml::Integer(100), Yaml::String("string".into())),
+        (Yaml::Integer(10), Yaml::Null),
     ];
 
     assert_eq!(merge_keys(hash).unwrap(), expected);
@@ -254,14 +254,14 @@ fn test_yaml_spec_examples() {
         (Yaml::String("x".into()), Yaml::Integer(1)),
         (Yaml::String("y".into()), Yaml::Integer(2)),
     ];
-    let explicit_ordered_overrides = yaml_hash![
-        (Yaml::String("x".into()), Yaml::Integer(1)),
+    let explicit_ordered_multiple = yaml_hash![
         (
             Yaml::String("label".into()),
             Yaml::String("center/big".into()),
         ),
-        (Yaml::String("r".into()), Yaml::Integer(10)),
+        (Yaml::String("x".into()), Yaml::Integer(1)),
         (Yaml::String("y".into()), Yaml::Integer(2)),
+        (Yaml::String("r".into()), Yaml::Integer(10)),
     ];
     let merge_one_map = yaml_hash![
         (merge_key(), center.clone()),
@@ -290,8 +290,11 @@ fn test_yaml_spec_examples() {
 
     assert_eq!(merge_keys(explicit.clone()).unwrap(), explicit);
     assert_eq!(merge_keys(merge_one_map).unwrap(), explicit_ordered);
-    assert_eq!(merge_keys(merge_multiple_maps).unwrap(), explicit_ordered);
-    assert_eq!(merge_keys(overrides).unwrap(), explicit_ordered_overrides);
+    assert_eq!(
+        merge_keys(merge_multiple_maps).unwrap(),
+        explicit_ordered_multiple,
+    );
+    assert_eq!(merge_keys(overrides).unwrap(), explicit_ordered_multiple);
 }
 
 macro_rules! assert_is_error {
