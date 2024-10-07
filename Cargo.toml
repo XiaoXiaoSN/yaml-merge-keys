@@ -13,6 +13,7 @@ documentation = "https://docs.rs/yaml-merge-keys/~0.7"
 readme = "README.md"
 keywords = ["yaml"]
 edition = "2018"
+rust-version = "1.70"
 
 [dependencies]
 lazy_static = "^1.1"
