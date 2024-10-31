@@ -60,8 +60,6 @@ clippy:build:
         - .cargo_clippy_job
         - .cargo_build_tags
         - .run_automatically
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -72,8 +70,6 @@ clippy-features:build:
         - .cargo_clippy_job
         - .cargo_build_tags
         - .run_automatically
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -108,8 +104,6 @@ audit-mindeps:build:
         - .cargo_build_tags
         - .run_automatically
         - .cargo_audit_ignore
-    dependencies:
-        - cache-mindeps:prep
     needs:
         - cache-mindeps:prep
     variables:
@@ -122,8 +116,6 @@ audit-newest:build:
         - .cargo_build_tags
         - .run_automatically
         - .cargo_audit_ignore
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -134,8 +126,6 @@ stable:build:
         - .cargo_build_tags
         - .cargo_build_artifacts
         - .run_automatically
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -146,8 +136,6 @@ stable:test:
         - .cargo_build_tags
         - .cargo_test_artifacts
         - .run_automatically
-    dependencies:
-        - stable:build
     needs:
         - stable:build
 
@@ -158,8 +146,6 @@ tarpaulin:build:
         - .cargo_build_tags
         - .cargo_build_artifacts
         - .run_automatically
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -169,8 +155,6 @@ tarpaulin:test:
         - .cargo_tarpaulin_test_job
         - .cargo_privileged_tags
         - .run_automatically
-    dependencies:
-        - tarpaulin:build
     needs:
         - tarpaulin:build
 
@@ -181,8 +165,6 @@ nightly:build:
         - .cargo_build_tags
         - .cargo_build_artifacts
         - .run_automatically
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -193,8 +175,6 @@ nightly:test:
         - .cargo_build_tags
         - .cargo_test_artifacts
         - .run_automatically
-    dependencies:
-        - nightly:build
     needs:
         - nightly:build
 
@@ -205,8 +185,6 @@ mindeps:build:
         - .cargo_build_tags
         - .cargo_build_artifacts
         - .run_automatically
-    dependencies:
-        - cache-mindeps:prep
     needs:
         - cache-mindeps:prep
 
@@ -217,8 +195,6 @@ mindeps:test:
         - .cargo_build_tags
         - .cargo_test_artifacts
         - .run_automatically
-    dependencies:
-        - mindeps:build
     needs:
         - mindeps:build
 
@@ -230,8 +206,6 @@ stable-features:build:
         - .cargo_build_tags
         - .cargo_build_artifacts
         - .run_automatically
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -243,8 +217,6 @@ stable-features:test:
         - .cargo_build_tags
         - .cargo_test_artifacts
         - .run_automatically
-    dependencies:
-        - stable-features:build
     needs:
         - stable-features:build
 
@@ -256,8 +228,6 @@ tarpaulin-features:build:
         - .cargo_build_tags
         - .cargo_build_artifacts
         - .run_automatically
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -268,8 +238,6 @@ tarpaulin-features:test:
         - .cargo_tarpaulin_test_job
         - .cargo_privileged_tags
         - .run_automatically
-    dependencies:
-        - tarpaulin-features:build
     needs:
         - tarpaulin-features:build
 
@@ -281,8 +249,6 @@ nightly-features:build:
         - .cargo_build_tags
         - .cargo_build_artifacts
         - .run_automatically
-    dependencies:
-        - cache-newest:prep
     needs:
         - cache-newest:prep
 
@@ -294,8 +260,6 @@ nightly-features:test:
         - .cargo_build_tags
         - .cargo_test_artifacts
         - .run_automatically
-    dependencies:
-        - nightly-features:build
     needs:
         - nightly-features:build
 
@@ -307,8 +271,6 @@ mindeps-features:build:
         - .cargo_build_tags
         - .cargo_build_artifacts
         - .run_automatically
-    dependencies:
-        - cache-mindeps:prep
     needs:
         - cache-mindeps:prep
 
@@ -320,8 +282,6 @@ mindeps-features:test:
         - .cargo_build_tags
         - .cargo_test_artifacts
         - .run_automatically
-    dependencies:
-        - mindeps-features:build
     needs:
         - mindeps-features:build
 
@@ -331,17 +291,28 @@ publish:
         - .cargo_publish_job
         - .cargo_build_tags
         - .run_automatically
-    dependencies: []
     needs:
-        - audit-mindeps:build
-        - audit-newest:build
-        - clippy:build
-        - clippy-features:build
-        - mindeps:test
-        - mindeps-features:test
-        - nightly:test
-        - nightly-features:test
-        - stable:test
-        - stable-features:test
-        - tarpaulin:test
-        - tarpaulin-features:test
+        - job: audit-mindeps:build
+          artifacts: false
+        - job: audit-newest:build
+          artifacts: false
+        - job: clippy:build
+          artifacts: false
+        - job: clippy-features:build
+          artifacts: false
+        - job: mindeps:test
+          artifacts: false
+        - job: mindeps-features:test
+          artifacts: false
+        - job: nightly:test
+          artifacts: false
+        - job: nightly-features:test
+          artifacts: false
+        - job: stable:test
+          artifacts: false
+        - job: stable-features:test
+          artifacts: false
+        - job: tarpaulin:test
+          artifacts: false
+        - job: tarpaulin-features:test
+          artifacts: false
