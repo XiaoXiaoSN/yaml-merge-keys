@@ -6,7 +6,9 @@
 
 use serde_yaml::Value;
 
-use crate::serde::{merge_keys_serde, TAGGED_YAML_SMUGGLE_TAG_KEY, TAGGED_YAML_SMUGGLE_VALUE_KEY};
+use crate::merge_keys_serde_yaml::{
+    merge_keys_serde, TAGGED_YAML_SMUGGLE_TAG_KEY, TAGGED_YAML_SMUGGLE_VALUE_KEY,
+};
 
 fn assert_yaml_idempotent(doc: Value) {
     assert_eq!(merge_keys_serde(doc.clone()).unwrap(), doc);
