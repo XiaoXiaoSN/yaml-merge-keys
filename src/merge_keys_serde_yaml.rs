@@ -64,8 +64,7 @@ impl From<Value> for YamlWrap {
             },
             Value::Tagged(tagged) => {
                 Yaml::Hash(
-                    // XXX(rust-2021): use `.into_iter()` instead.
-                    IntoIterator::into_iter([
+                    [
                         (
                             Yaml::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
                             Yaml::String(format!("{}", tagged.tag)),
@@ -74,7 +73,8 @@ impl From<Value> for YamlWrap {
                             Yaml::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
                             YamlWrap::from(tagged.value).into(),
                         ),
-                    ])
+                    ]
+                    .into_iter()
                     .collect(),
                 )
             },
