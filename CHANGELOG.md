@@ -1,3 +1,8 @@
+# v0.8.0 (unreleased)
+
+  * Support `serde_yml`. This is a fork of `serde_yaml` which has a maintenance
+    future.
+
 # v0.7.0
 
   * MSRV for the minimal build is now 1.70. This is to migrate to `yaml-rust2`

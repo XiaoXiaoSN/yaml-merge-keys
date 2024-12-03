@@ -4,12 +4,14 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-use serde_yaml::Value;
+use serde_yml::Value;
 
-use crate::serde::{merge_keys_serde, TAGGED_YAML_SMUGGLE_TAG_KEY, TAGGED_YAML_SMUGGLE_VALUE_KEY};
+use crate::merge_keys_serde_yml::{
+    merge_keys_serde_yml, TAGGED_YAML_SMUGGLE_TAG_KEY, TAGGED_YAML_SMUGGLE_VALUE_KEY,
+};
 
 fn assert_yaml_idempotent(doc: Value) {
-    assert_eq!(merge_keys_serde(doc.clone()).unwrap(), doc);
+    assert_eq!(merge_keys_serde_yml(doc.clone()).unwrap(), doc);
 }
 
 fn merge_key() -> Value {
@@ -41,9 +43,9 @@ fn test_ignore_non_containers() {
 
 #[test]
 fn test_float_constants() {
-    let nan = serde_yaml::from_str(".nan").unwrap();
-    let inf = serde_yaml::from_str(".inf").unwrap();
-    let neg_inf = serde_yaml::from_str("-.inf").unwrap();
+    let nan = serde_yml::from_str(".nan").unwrap();
+    let inf = serde_yml::from_str(".inf").unwrap();
+    let neg_inf = serde_yml::from_str("-.inf").unwrap();
 
     assert_yaml_idempotent(nan);
     assert_yaml_idempotent(inf);
@@ -74,7 +76,7 @@ fn test_remove_merge_keys() {
         (Value::Number(100.into()), Value::String("string".into())),
     ];
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
 
 #[test]
@@ -93,7 +95,7 @@ fn test_handle_merge_keys() {
         (Value::Number(15.into()), Value::Null),
     ];
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
 
 #[test]
@@ -111,7 +113,7 @@ fn test_merge_key_precedence() {
         (Value::Number(100.into()), Value::String("string".into())),
     ];
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
 
 #[test]
@@ -134,7 +136,7 @@ fn test_merge_key_array() {
         (Value::Number(20.into()), Value::Number(10.into())),
     ];
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
 
 #[test]
@@ -156,7 +158,7 @@ fn test_merge_key_array_precedence() {
         (Value::Number(15.into()), Value::Number(10.into())),
     ];
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
 
 #[test]
@@ -178,7 +180,7 @@ fn test_merge_key_nested_array() {
         (Value::Number(15.into()), Value::Number(10.into())),
     ]]);
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
 
 #[test]
@@ -206,7 +208,7 @@ fn test_merge_key_nested_hash_value() {
         ],
     )];
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
 
 #[test]
@@ -234,7 +236,7 @@ fn test_merge_key_nested_hash_key() {
         Value::Null,
     )];
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
 
 #[test]
@@ -302,21 +304,24 @@ fn test_yaml_spec_examples() {
         ),
     ];
 
-    assert_eq!(merge_keys_serde(explicit.clone()).unwrap(), explicit);
-    assert_eq!(merge_keys_serde(merge_one_map).unwrap(), explicit_ordered);
+    assert_eq!(merge_keys_serde_yml(explicit.clone()).unwrap(), explicit);
     assert_eq!(
-        merge_keys_serde(merge_multiple_maps).unwrap(),
+        merge_keys_serde_yml(merge_one_map).unwrap(),
         explicit_ordered,
     );
     assert_eq!(
-        merge_keys_serde(overrides).unwrap(),
+        merge_keys_serde_yml(merge_multiple_maps).unwrap(),
+        explicit_ordered,
+    );
+    assert_eq!(
+        merge_keys_serde_yml(overrides).unwrap(),
         explicit_ordered_overrides,
     );
 }
 
 macro_rules! assert_is_error {
     ( $doc:expr, $kind:path ) => {
-        let _ = merge_keys_serde($doc).unwrap_err();
+        let _ = merge_keys_serde_yml($doc).unwrap_err();
 
         /* XXX: irrefutable
         if let $kind = err {
@@ -363,8 +368,8 @@ fn test_invalid_merge_key_array_values() {
 
 macro_rules! yaml_tagged {
     [ $tag:expr => $value:expr $(,)? ] => {
-        Value::Tagged(Box::new(serde_yaml::value::TaggedValue {
-            tag: serde_yaml::value::Tag::new($tag),
+        Value::Tagged(Box::new(serde_yml::value::TaggedValue {
+            tag: serde_yml::value::Tag::new($tag),
             value: $value,
         }))
     };
@@ -420,7 +425,7 @@ fn test_tagged_value_imposter() {
         ),
     ];
 
-    assert_eq!(merge_keys_serde(fake).unwrap(), fake_false_positive);
+    assert_eq!(merge_keys_serde_yml(fake).unwrap(), fake_false_positive);
     assert_yaml_idempotent(wrong_count_just_tag);
     assert_yaml_idempotent(wrong_count_just_value);
     assert_yaml_idempotent(wrong_count_more);
@@ -449,5 +454,5 @@ fn test_merge_tagged_value() {
         ),
     ]]);
 
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
+    assert_eq!(merge_keys_serde_yml(hash).unwrap(), expected);
 }
