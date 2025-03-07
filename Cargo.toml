@@ -17,11 +17,14 @@ rust-version = "1.70"
 
 [dependencies]
 lazy_static = "^1.1"
-thiserror = "^1.0"
+thiserror = "^2"
 
 serde_yaml = { version = "~0.9.28", optional = true }
 serde_yml = { version = "~0.0.12", optional = true }
-yaml-rust = { version = "~0.8", package = "yaml-rust2" }
+yaml-rust = { version = "~0.10", package = "yaml-rust2" }
+
+# Bump minimum to avoid https://rustsec.org/advisories/RUSTSEC-2024-0402
+hashbrown = "~0.15.1"
 
 [package.metadata.docs.rs]
 features = [ "serde_yaml", "serde_yml" ]

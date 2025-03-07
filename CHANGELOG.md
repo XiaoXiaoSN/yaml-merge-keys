@@ -2,6 +2,7 @@
 
   * Support `serde_yml`. This is a fork of `serde_yaml` which has a maintenance
     future.
+  * Update to `yaml-rust2` version 0.10.
 
 # v0.7.0
 
