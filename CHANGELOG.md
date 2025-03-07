@@ -1,4 +1,4 @@
-# v0.8.0 (unreleased)
+# v0.8.0
 
   * Support `serde_yml`. This is a fork of `serde_yaml` which has a maintenance
     future.
