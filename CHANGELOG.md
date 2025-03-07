@@ -1,4 +1,4 @@
-# v0.8.1 (unreleased)
+# v0.8.1
 
   * Fix compilation failure with `serde_yml` feature.
 
