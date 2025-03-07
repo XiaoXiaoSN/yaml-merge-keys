@@ -87,7 +87,7 @@ semver-checks:prep:
     variables:
         CHANGELOG_PATH: CHANGELOG.md
 
-semver-checks:features:prep:
+semver-checks:features:serde_yaml:prep:
     extends:
         - .rust_stable
         - .cargo_semver_checks_job
@@ -95,6 +95,16 @@ semver-checks:features:prep:
         - .run_automatically
     variables:
         CARGO_FEATURES: "--features serde_yaml"
+        CHANGELOG_PATH: CHANGELOG.md
+
+semver-checks:features:serde_yml:prep:
+    extends:
+        - .rust_stable
+        - .cargo_semver_checks_job
+        - .cargo_build_tags
+        - .run_automatically
+    variables:
+        CARGO_FEATURES: "--features serde_yml"
         CHANGELOG_PATH: CHANGELOG.md
 
 audit-mindeps:build:

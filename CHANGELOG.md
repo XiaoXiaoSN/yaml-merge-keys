@@ -1,4 +1,8 @@
-# v0.8.0
+# v0.8.1 (unreleased)
+
+  * Fix compilation failure with `serde_yml` feature.
+
+# v0.8.0 (yanked)
 
   * Support `serde_yml`. This is a fork of `serde_yaml` which has a maintenance
     future.
