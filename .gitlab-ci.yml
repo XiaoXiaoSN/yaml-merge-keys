@@ -41,7 +41,7 @@ cache-newest:prep:
         - .cargo_fetch_job
         - .cargo_build_tags
         - .cargo_fetch_artifacts
-        - .run_automatically
+        - .rules
 
 cache-mindeps:prep:
     extends:
@@ -49,7 +49,7 @@ cache-mindeps:prep:
         - .cargo_fetch_job
         - .cargo_build_tags
         - .cargo_fetch_artifacts
-        - .run_automatically
+        - .rules
     variables:
         GENERATE_LOCKFILE_ARGS: "-Z minimal-versions"
         CARGO_UPDATE_POLICY: mindeps
@@ -59,7 +59,7 @@ clippy:build:
         - .rust_stable
         - .cargo_clippy_job
         - .cargo_build_tags
-        - .run_automatically
+        - .rules
     needs:
         - cache-newest:prep
 
@@ -69,7 +69,7 @@ clippy-features:build:
         - .cargo_all_features
         - .cargo_clippy_job
         - .cargo_build_tags
-        - .run_automatically
+        - .rules
     needs:
         - cache-newest:prep
 
@@ -83,7 +83,7 @@ semver-checks:prep:
         - .rust_stable
         - .cargo_semver_checks_job
         - .cargo_build_tags
-        - .run_automatically
+        - .rules
     variables:
         CHANGELOG_PATH: CHANGELOG.md
 
@@ -92,7 +92,7 @@ semver-checks:features:serde_yaml:prep:
         - .rust_stable
         - .cargo_semver_checks_job
         - .cargo_build_tags
-        - .run_automatically
+        - .rules
     variables:
         CARGO_FEATURES: "--features serde_yaml"
         CHANGELOG_PATH: CHANGELOG.md
@@ -102,7 +102,7 @@ semver-checks:features:serde_yml:prep:
         - .rust_stable
         - .cargo_semver_checks_job
         - .cargo_build_tags
-        - .run_automatically
+        - .rules
     variables:
         CARGO_FEATURES: "--features serde_yml"
         CHANGELOG_PATH: CHANGELOG.md
@@ -112,7 +112,7 @@ audit-mindeps:build:
         - .rust_minimum
         - .cargo_audit_job
         - .cargo_build_tags
-        - .run_automatically
+        - .rules
         - .cargo_audit_ignore
     needs:
         - cache-mindeps:prep
@@ -124,7 +124,7 @@ audit-newest:build:
         - .rust_stable
         - .cargo_audit_job
         - .cargo_build_tags
-        - .run_automatically
+        - .rules
         - .cargo_audit_ignore
     needs:
         - cache-newest:prep
@@ -135,7 +135,7 @@ stable:build:
         - .cargo_build_job
         - .cargo_build_tags
         - .cargo_build_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - cache-newest:prep
 
@@ -145,7 +145,7 @@ stable:test:
         - .cargo_test_job
         - .cargo_build_tags
         - .cargo_test_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - stable:build
 
@@ -155,7 +155,7 @@ tarpaulin:build:
         - .cargo_tarpaulin_build_job
         - .cargo_build_tags
         - .cargo_build_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - cache-newest:prep
 
@@ -164,7 +164,7 @@ tarpaulin:test:
         - .rust_stable
         - .cargo_tarpaulin_test_job
         - .cargo_privileged_tags
-        - .run_automatically
+        - .rules
     needs:
         - tarpaulin:build
 
@@ -174,7 +174,7 @@ nightly:build:
         - .cargo_build_job
         - .cargo_build_tags
         - .cargo_build_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - cache-newest:prep
 
@@ -184,7 +184,7 @@ nightly:test:
         - .cargo_test_job
         - .cargo_build_tags
         - .cargo_test_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - nightly:build
 
@@ -194,7 +194,7 @@ mindeps:build:
         - .cargo_build_job
         - .cargo_build_tags
         - .cargo_build_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - cache-mindeps:prep
 
@@ -204,7 +204,7 @@ mindeps:test:
         - .cargo_test_job
         - .cargo_build_tags
         - .cargo_test_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - mindeps:build
 
@@ -215,7 +215,7 @@ stable-features:build:
         - .cargo_build_job
         - .cargo_build_tags
         - .cargo_build_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - cache-newest:prep
 
@@ -226,7 +226,7 @@ stable-features:test:
         - .cargo_test_job
         - .cargo_build_tags
         - .cargo_test_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - stable-features:build
 
@@ -237,7 +237,7 @@ tarpaulin-features:build:
         - .cargo_tarpaulin_build_job
         - .cargo_build_tags
         - .cargo_build_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - cache-newest:prep
 
@@ -247,7 +247,7 @@ tarpaulin-features:test:
         - .cargo_all_features
         - .cargo_tarpaulin_test_job
         - .cargo_privileged_tags
-        - .run_automatically
+        - .rules
     needs:
         - tarpaulin-features:build
 
@@ -258,7 +258,7 @@ nightly-features:build:
         - .cargo_build_job
         - .cargo_build_tags
         - .cargo_build_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - cache-newest:prep
 
@@ -269,7 +269,7 @@ nightly-features:test:
         - .cargo_test_job
         - .cargo_build_tags
         - .cargo_test_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - nightly-features:build
 
@@ -280,7 +280,7 @@ mindeps-features:build:
         - .cargo_build_job
         - .cargo_build_tags
         - .cargo_build_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - cache-mindeps:prep
 
@@ -291,7 +291,7 @@ mindeps-features:test:
         - .cargo_test_job
         - .cargo_build_tags
         - .cargo_test_artifacts
-        - .run_automatically
+        - .rules
     needs:
         - mindeps-features:build
 
@@ -300,7 +300,7 @@ publish:
         - .rust_stable
         - .cargo_publish_job
         - .cargo_build_tags
-        - .run_automatically
+        - .rules
     needs:
         - job: audit-mindeps:build
           artifacts: false

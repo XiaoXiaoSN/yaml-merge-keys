@@ -127,4 +127,4 @@
         - cargo --version
         - cargo publish --no-verify --token $CRATES_IO_TOKEN
     variables:
-        IS_FOR_RELEASE: "true"
+        RUST_CI_RELEASE_ONLY: "true"
