@@ -1,22 +1,48 @@
 # Rules for where jobs can run
 
-.run_automatically:
+###
+# Job variables:
+#   RUST_CI_RELEASE_ONLY
+#     Set to "true" to only perform for tag pipelines.
+###
+
+# When to even consider running a pipeline.
+workflow:
     rules:
-        # Release jobs ignore MRs.
-        - if: '$CI_MERGE_REQUEST_ID && $IS_FOR_RELEASE == "true"'
-          when: never
+        # Run for merge requests.
         - if: '$CI_MERGE_REQUEST_ID'
-          when: on_success
-        # Non-protected branches without tags should be skipped.
-        - if: '$CI_COMMIT_REF_PROTECTED != "true" && $CI_COMMIT_TAG == ""'
+          when: always
+          auto_cancel:
+              # Cancel all pipeline jobs if a new commit comes in on the branch.
+              on_new_commit: interruptible
+        # Do not run for other projects.
+        - if: '$CI_PROJECT_PATH != "utils/rust-yaml-merge-keys"'
           when: never
-        # Run everything for tags.
-        - if: '$CI_PROJECT_PATH == "utils/rust-yaml-merge-keys" && $CI_COMMIT_TAG'
-          when: on_success
-        # Skip release-only jobs.
-        - if: '$CI_PROJECT_PATH == "utils/rust-yaml-merge-keys" && $IS_FOR_RELEASE == "true"'
-          when: never
-        # Run everything on the main project.
-        - if: '$CI_PROJECT_PATH == "utils/rust-yaml-merge-keys"'
-          when: on_success
+        # Run for protected branches.
+        - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+          when: always
+          auto_cancel:
+              # Cancel all pipeline jobs if a new commit comes in on the branch.
+              on_new_commit: interruptible
+        # Run for tags.
+        - if: '$CI_COMMIT_TAG'
+          when: always
+        # Run for schedules.
+        - if: '$CI_PIPELINE_SOURCE == "schedule"'
+          when: always
+          auto_cancel:
+              # Never cancel scheduled pipelines because of new commits.
+              on_new_commit: none
+        # Skip pipelines in all other cases.
         - when: never
+
+.rules:
+    rules:
+        # Run release-only jobs for tags.
+        - if: '$RUST_CI_RELEASE_ONLY == "true" && $CI_COMMIT_TAG'
+          when: on_success
+        # Skip release jobs without tag.
+        - if: '$RUST_CI_RELEASE_ONLY == "true"'
+          when: never
+        # Other jobs run right away.
+        - when: on_success
