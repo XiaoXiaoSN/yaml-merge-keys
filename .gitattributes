@@ -2,3 +2,4 @@
 [attr]our-rust-style  whitespace=tab-in-indent  format.rustfmt=nightly-2019-10-15
 
 *.rs    our-rust-style
+*.rs.in our-rust-style
