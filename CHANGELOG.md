@@ -1,3 +1,7 @@
+# v0.8.2 (unreleased)
+
+  * Add support for the `saphyr` crate.
+
 # v0.8.1
 
   * Fix compilation failure with `serde_yml` feature.

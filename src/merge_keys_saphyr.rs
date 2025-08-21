@@ -1,0 +1,103 @@
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or http://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+
+use lazy_static::lazy_static;
+use saphyr::{Mapping, Scalar, Sequence, Yaml};
+use thiserror::Error;
+
+/// Errors which may occur when performing the YAML merge key process.
+///
+/// This enum is `non_exhaustive`, but cannot be marked as such until it is stable. In the
+/// meantime, there is a hidden variant.
+#[derive(Debug, Error)]
+#[non_exhaustive]
+pub enum MergeKeyError {
+    /// A non-hash value was given as a value to merge into a hash.
+    ///
+    /// This happens with a document such as:
+    ///
+    /// ```yaml
+    /// -
+    ///   <<: 4
+    ///   x: 1
+    /// ```
+    #[error("only mappings and arrays of mappings may be merged")]
+    InvalidMergeValue,
+    // XXX: If adding a new error case, update the test suite to expect the only error case.
+}
+
+lazy_static! {
+    /// The name of the key to use for merge data.
+    static ref MERGE_KEY: Yaml<'static> = Yaml::Value(Scalar::String("<<".into()));
+}
+
+/// Merge two hashes together.
+fn merge_hashes<'a>(mut hash: Mapping<'a>, rhs: Mapping<'a>) -> Mapping<'a> {
+    rhs.into_iter().for_each(|(key, value)| {
+        hash.entry(key).or_insert(value);
+    });
+    hash
+}
+
+/// Merge values together.
+fn merge_values<'a>(hash: Mapping<'a>, value: Yaml<'a>) -> Result<Mapping<'a>, MergeKeyError> {
+    let merge_values = match value {
+        Yaml::Sequence(arr) => {
+            let init: Result<Mapping, _> = Ok(Mapping::new());
+
+            arr.into_iter().fold(init, |res_hash, item| {
+                // Merge in the next item.
+                res_hash.and_then(move |res_hash| {
+                    if let Yaml::Mapping(next_hash) = item {
+                        Ok(merge_hashes(res_hash, next_hash))
+                    } else {
+                        // Non-hash values at this level are not allowed.
+                        Err(MergeKeyError::InvalidMergeValue)
+                    }
+                })
+            })?
+        },
+        Yaml::Mapping(merge_hash) => merge_hash,
+        _ => return Err(MergeKeyError::InvalidMergeValue),
+    };
+
+    Ok(merge_hashes(hash, merge_values))
+}
+
+/// Recurse into a hash and handle items with merge keys in them.
+fn merge_hash<'a>(hash: Mapping<'a>) -> Result<Yaml<'a>, MergeKeyError> {
+    let mut hash = hash
+        .into_iter()
+        // First handle any merge keys in the key or value...
+        .map(|(key, value)| {
+            merge_keys_saphyr(key)
+                .and_then(|key| merge_keys_saphyr(value).map(|value| (key, value)))
+        })
+        .collect::<Result<Mapping, _>>()?;
+
+    if let Some(merge_value) = hash.remove(&MERGE_KEY) {
+        merge_values(hash, merge_value).map(Yaml::Mapping)
+    } else {
+        Ok(Yaml::Mapping(hash))
+    }
+}
+
+/// Recurse into an array and handle items with merge keys in them.
+fn merge_array<'a>(arr: Sequence<'a>) -> Result<Yaml<'a>, MergeKeyError> {
+    arr.into_iter()
+        .map(merge_keys_saphyr)
+        .collect::<Result<Sequence, _>>()
+        .map(Yaml::Sequence)
+}
+
+/// Handle merge keys in a YAML document.
+pub fn merge_keys_saphyr(doc: Yaml) -> Result<Yaml, MergeKeyError> {
+    match doc {
+        Yaml::Mapping(hash) => merge_hash(hash),
+        Yaml::Sequence(arr) => merge_array(arr),
+        _ => Ok(doc),
+    }
+}

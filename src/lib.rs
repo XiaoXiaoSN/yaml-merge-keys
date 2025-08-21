@@ -104,6 +104,8 @@
 #![deny(missing_docs)]
 
 mod merge_keys;
+#[cfg(feature = "saphyr")]
+mod merge_keys_saphyr;
 #[cfg(feature = "serde_yaml")]
 mod merge_keys_serde_yaml;
 #[cfg(feature = "serde_yml")]
@@ -111,6 +113,11 @@ mod merge_keys_serde_yml;
 
 pub use merge_keys::merge_keys;
 pub use merge_keys::MergeKeyError;
+
+#[cfg(feature = "saphyr")]
+pub use merge_keys_saphyr::merge_keys_saphyr;
+#[cfg(feature = "saphyr")]
+pub use saphyr;
 
 #[cfg(feature = "serde_yaml")]
 pub use merge_keys_serde_yaml::merge_keys_serde;
@@ -124,6 +131,8 @@ pub use serde_yml;
 
 #[cfg(test)]
 mod test;
+#[cfg(all(test, feature = "saphyr"))]
+mod test_saphyr;
 #[cfg(all(test, feature = "serde_yaml"))]
 mod test_serde_yaml;
 #[cfg(all(test, feature = "serde_yml"))]
