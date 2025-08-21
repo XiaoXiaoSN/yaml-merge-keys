@@ -43,6 +43,15 @@ fn yaml_hash(ts: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
 
 include!("test_template.rs.in");
 
+fn yaml_tagged_value(tag: &'static str, value: Yaml) -> Yaml {
+    Yaml::Tagged(Box::new(serde_yaml::value::TaggedValue {
+        tag: serde_yaml::value::Tag::new(tag),
+        value,
+    }))
+}
+
+include!("test_tagged_template.rs.in");
+
 #[test]
 fn test_float_constants() {
     let nan = serde_yaml::from_str(".nan").unwrap();
@@ -52,95 +61,4 @@ fn test_float_constants() {
     assert_yaml_idempotent(nan);
     assert_yaml_idempotent(inf);
     assert_yaml_idempotent(neg_inf);
-}
-
-macro_rules! yaml_tagged {
-    [ $tag:expr => $value:expr $(,)? ] => {
-        Value::Tagged(Box::new(serde_yaml::value::TaggedValue {
-            tag: serde_yaml::value::Tag::new($tag),
-            value: $value,
-        }))
-    };
-}
-
-#[test]
-fn test_tagged_value() {
-    let tagged = yaml_tagged!("Date" => Value::String("2022-01-01".into()));
-
-    assert_yaml_idempotent(tagged);
-}
-
-#[test]
-fn test_tagged_value_imposter() {
-    let fake = yaml_hash![
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
-            Value::String("tag".into()),
-        ),
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-            Value::Null,
-        ),
-    ];
-    let fake_false_positive = yaml_tagged!("tag" => Value::Null);
-    let wrong_count_just_tag = yaml_hash![(
-        Value::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
-        Value::String("tag".into()),
-    ),];
-    let wrong_count_just_value = yaml_hash![(
-        Value::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-        Value::Null,
-    ),];
-    let wrong_count_more = yaml_hash![
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
-            Value::String("tag".into()),
-        ),
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-            Value::Null,
-        ),
-        (Value::String("other".into()), Value::Null),
-    ];
-    let wrong_tag_type = yaml_hash![
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
-            Value::Null,
-        ),
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-            Value::Null,
-        ),
-    ];
-
-    assert_eq!(merge_keys_serde(fake).unwrap(), fake_false_positive);
-    assert_yaml_idempotent(wrong_count_just_tag);
-    assert_yaml_idempotent(wrong_count_just_value);
-    assert_yaml_idempotent(wrong_count_more);
-    assert_yaml_idempotent(wrong_tag_type);
-}
-
-#[test]
-fn test_merge_tagged_value() {
-    let hash = Value::Sequence(vec![yaml_hash![
-        (
-            merge_key(),
-            yaml_hash![(
-                Value::Number(15.into()),
-                yaml_tagged!("Tag" => Value::String("s".into())),
-            )],
-        ),
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ]]);
-    let expected = Value::Sequence(vec![yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-        (
-            Value::Number(15.into()),
-            yaml_tagged!("Tag" => Value::String("s".into())),
-        ),
-    ]]);
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
 }
