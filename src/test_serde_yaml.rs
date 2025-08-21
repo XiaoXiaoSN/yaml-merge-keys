@@ -6,40 +6,51 @@
 
 use serde_yaml::Value;
 
-use crate::merge_keys_serde_yaml::{
-    merge_keys_serde, TAGGED_YAML_SMUGGLE_TAG_KEY, TAGGED_YAML_SMUGGLE_VALUE_KEY,
-};
+use crate::merge_keys_serde as merge_keys;
 
-fn assert_yaml_idempotent(doc: Value) {
-    assert_eq!(merge_keys_serde(doc.clone()).unwrap(), doc);
+use crate::merge_keys_serde_yaml::{TAGGED_YAML_SMUGGLE_TAG_KEY, TAGGED_YAML_SMUGGLE_VALUE_KEY};
+
+// Test template interface.
+type Yaml = Value;
+
+fn yaml_null() -> Yaml {
+    Yaml::Null
 }
 
-fn merge_key() -> Value {
-    Value::String("<<".into())
+fn yaml_boolean(b: bool) -> Yaml {
+    Yaml::Bool(b)
 }
 
-macro_rules! yaml_hash {
-    [ $( $pair:expr ),* $(,)? ] => {
-        Value::Mapping([$( $pair, )*].iter().cloned().collect())
-    };
+fn yaml_string(s: &'static str) -> Yaml {
+    Yaml::String(s.into())
 }
 
-#[test]
-fn test_ignore_non_containers() {
-    let null = Value::Null;
-    let bool_true = Value::Bool(true);
-    let bool_false = Value::Bool(false);
-    let string = Value::String("".into());
-    let integer = Value::Number(1234.into());
-    let real = Value::Number(0.02.into());
-
-    assert_yaml_idempotent(null);
-    assert_yaml_idempotent(bool_true);
-    assert_yaml_idempotent(bool_false);
-    assert_yaml_idempotent(string);
-    assert_yaml_idempotent(integer);
-    assert_yaml_idempotent(real);
+fn yaml_integer(i: i64) -> Yaml {
+    Yaml::Number(i.into())
 }
+
+fn yaml_real(_: &'static str, r: f64) -> Yaml {
+    Yaml::Number(r.into())
+}
+
+fn yaml_array(ts: Vec<Yaml>) -> Yaml {
+    Yaml::Sequence(ts)
+}
+
+fn yaml_hash(ts: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
+    Yaml::Mapping(ts.collect())
+}
+
+include!("test_template.rs.in");
+
+fn yaml_tagged_value(tag: &'static str, value: Yaml) -> Yaml {
+    Yaml::Tagged(Box::new(serde_yaml::value::TaggedValue {
+        tag: serde_yaml::value::Tag::new(tag),
+        value,
+    }))
+}
+
+include!("test_tagged_template.rs.in");
 
 #[test]
 fn test_float_constants() {
@@ -50,406 +61,4 @@ fn test_float_constants() {
     assert_yaml_idempotent(nan);
     assert_yaml_idempotent(inf);
     assert_yaml_idempotent(neg_inf);
-}
-
-#[test]
-fn test_ignore_container_no_merge_keys() {
-    let arr = Value::Sequence(vec![Value::Number(10.into()), Value::Number(100.into())]);
-    let hash = yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ];
-
-    assert_yaml_idempotent(arr);
-    assert_yaml_idempotent(hash);
-}
-
-#[test]
-fn test_remove_merge_keys() {
-    let hash = yaml_hash![
-        (merge_key(), yaml_hash![]),
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ];
-    let expected = yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ];
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
-}
-
-#[test]
-fn test_handle_merge_keys() {
-    let hash = yaml_hash![
-        (
-            merge_key(),
-            yaml_hash![(Value::Number(15.into()), Value::Null)],
-        ),
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ];
-    let expected = yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-        (Value::Number(15.into()), Value::Null),
-    ];
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
-}
-
-#[test]
-fn test_merge_key_precedence() {
-    let hash = yaml_hash![
-        (
-            merge_key(),
-            yaml_hash![(Value::Number(10.into()), Value::Number(10.into()))],
-        ),
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ];
-    let expected = yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ];
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
-}
-
-#[test]
-fn test_merge_key_array() {
-    let hash = yaml_hash![
-        (
-            merge_key(),
-            Value::Sequence(vec![
-                yaml_hash![(Value::Number(15.into()), Value::Number(10.into()))],
-                yaml_hash![(Value::Number(20.into()), Value::Number(10.into()))],
-            ]),
-        ),
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ];
-    let expected = yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-        (Value::Number(15.into()), Value::Number(10.into())),
-        (Value::Number(20.into()), Value::Number(10.into())),
-    ];
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
-}
-
-#[test]
-fn test_merge_key_array_precedence() {
-    let hash = yaml_hash![
-        (
-            merge_key(),
-            Value::Sequence(vec![
-                yaml_hash![(Value::Number(15.into()), Value::Number(10.into()))],
-                yaml_hash![(Value::Number(15.into()), Value::Number(20.into()))],
-            ]),
-        ),
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ];
-    let expected = yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-        (Value::Number(15.into()), Value::Number(10.into())),
-    ];
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
-}
-
-#[test]
-fn test_merge_key_nested_array() {
-    let hash = Value::Sequence(vec![yaml_hash![
-        (
-            merge_key(),
-            Value::Sequence(vec![
-                yaml_hash![(Value::Number(15.into()), Value::Number(10.into()))],
-                yaml_hash![(Value::Number(15.into()), Value::Number(20.into()))],
-            ]),
-        ),
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ]]);
-    let expected = Value::Sequence(vec![yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-        (Value::Number(15.into()), Value::Number(10.into())),
-    ]]);
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
-}
-
-#[test]
-fn test_merge_key_nested_hash_value() {
-    let hash = yaml_hash![(
-        Value::Null,
-        yaml_hash![
-            (
-                merge_key(),
-                Value::Sequence(vec![
-                    yaml_hash![(Value::Number(15.into()), Value::Number(10.into()))],
-                    yaml_hash![(Value::Number(15.into()), Value::Number(20.into()))],
-                ]),
-            ),
-            (Value::Number(10.into()), Value::Null),
-            (Value::Number(100.into()), Value::String("string".into())),
-        ],
-    )];
-    let expected = yaml_hash![(
-        Value::Null,
-        yaml_hash![
-            (Value::Number(10.into()), Value::Null),
-            (Value::Number(100.into()), Value::String("string".into())),
-            (Value::Number(15.into()), Value::Number(10.into())),
-        ],
-    )];
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
-}
-
-#[test]
-fn test_merge_key_nested_hash_key() {
-    let hash = yaml_hash![(
-        yaml_hash![
-            (
-                merge_key(),
-                Value::Sequence(vec![
-                    yaml_hash![(Value::Number(15.into()), Value::Number(10.into()))],
-                    yaml_hash![(Value::Number(15.into()), Value::Number(20.into()))],
-                ]),
-            ),
-            (Value::Number(10.into()), Value::Null),
-            (Value::Number(100.into()), Value::String("string".into())),
-        ],
-        Value::Null,
-    )];
-    let expected = yaml_hash![(
-        yaml_hash![
-            (Value::Number(10.into()), Value::Null),
-            (Value::Number(100.into()), Value::String("string".into())),
-            (Value::Number(15.into()), Value::Number(10.into())),
-        ],
-        Value::Null,
-    )];
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
-}
-
-#[test]
-fn test_yaml_spec_examples() {
-    let center = yaml_hash![
-        (Value::String("x".into()), Value::Number(1.into())),
-        (Value::String("y".into()), Value::Number(2.into())),
-    ];
-    let left = yaml_hash![
-        (Value::String("x".into()), Value::Number(0.into())),
-        (Value::String("y".into()), Value::Number(2.into())),
-    ];
-    let big = yaml_hash![(Value::String("r".into()), Value::Number(10.into()))];
-    let small = yaml_hash![(Value::String("r".into()), Value::Number(1.into()))];
-
-    let explicit = yaml_hash![
-        (Value::String("x".into()), Value::Number(1.into())),
-        (Value::String("y".into()), Value::Number(2.into())),
-        (Value::String("r".into()), Value::Number(10.into())),
-        (
-            Value::String("label".into()),
-            Value::String("center/big".into()),
-        ),
-    ];
-    let explicit_ordered = yaml_hash![
-        (Value::String("r".into()), Value::Number(10.into())),
-        (
-            Value::String("label".into()),
-            Value::String("center/big".into()),
-        ),
-        (Value::String("x".into()), Value::Number(1.into())),
-        (Value::String("y".into()), Value::Number(2.into())),
-    ];
-    let explicit_ordered_overrides = yaml_hash![
-        (Value::String("x".into()), Value::Number(1.into())),
-        (
-            Value::String("label".into()),
-            Value::String("center/big".into()),
-        ),
-        (Value::String("r".into()), Value::Number(10.into())),
-        (Value::String("y".into()), Value::Number(2.into())),
-    ];
-    let merge_one_map = yaml_hash![
-        (merge_key(), center.clone()),
-        (Value::String("r".into()), Value::Number(10.into())),
-        (
-            Value::String("label".into()),
-            Value::String("center/big".into()),
-        ),
-    ];
-    let merge_multiple_maps = yaml_hash![
-        (merge_key(), Value::Sequence(vec![center, big.clone()])),
-        (Value::String("r".into()), Value::Number(10.into())),
-        (
-            Value::String("label".into()),
-            Value::String("center/big".into()),
-        ),
-    ];
-    let overrides = yaml_hash![
-        (merge_key(), Value::Sequence(vec![big, left, small]),),
-        (Value::String("x".into()), Value::Number(1.into())),
-        (
-            Value::String("label".into()),
-            Value::String("center/big".into()),
-        ),
-    ];
-
-    assert_eq!(merge_keys_serde(explicit.clone()).unwrap(), explicit);
-    assert_eq!(merge_keys_serde(merge_one_map).unwrap(), explicit_ordered);
-    assert_eq!(
-        merge_keys_serde(merge_multiple_maps).unwrap(),
-        explicit_ordered,
-    );
-    assert_eq!(
-        merge_keys_serde(overrides).unwrap(),
-        explicit_ordered_overrides,
-    );
-}
-
-macro_rules! assert_is_error {
-    ( $doc:expr, $kind:path ) => {
-        let _ = merge_keys_serde($doc).unwrap_err();
-
-        /* XXX: irrefutable
-        if let $kind = err {
-            // Expected error.
-        } else {
-            panic!("unexpected error: {:?}", err);
-        }
-        */
-    };
-}
-
-#[test]
-fn test_invalid_merge_key_values() {
-    let merge_null = yaml_hash![(merge_key(), Value::Null)];
-    let merge_bool = yaml_hash![(merge_key(), Value::Bool(false))];
-    let merge_string = yaml_hash![(merge_key(), Value::String("".into()))];
-    let merge_integer = yaml_hash![(merge_key(), Value::Number(0.into()))];
-    let merge_real = yaml_hash![(merge_key(), Value::Number(0.02.into()))];
-
-    assert_is_error!(merge_null, MergeKeyError::InvalidMergeValue);
-    assert_is_error!(merge_bool, MergeKeyError::InvalidMergeValue);
-    assert_is_error!(merge_string, MergeKeyError::InvalidMergeValue);
-    assert_is_error!(merge_integer, MergeKeyError::InvalidMergeValue);
-    assert_is_error!(merge_real, MergeKeyError::InvalidMergeValue);
-}
-
-#[test]
-fn test_invalid_merge_key_array_values() {
-    let merge_null = yaml_hash![(merge_key(), Value::Sequence(vec![Value::Null]))];
-    let merge_bool = yaml_hash![(merge_key(), Value::Sequence(vec![Value::Bool(false)]))];
-    let merge_string = yaml_hash![(merge_key(), Value::Sequence(vec![Value::String("".into())]))];
-    let merge_integer = yaml_hash![(merge_key(), Value::Sequence(vec![Value::Number(0.into())]))];
-    let merge_real = yaml_hash![(
-        merge_key(),
-        Value::Sequence(vec![Value::Number(0.02.into())]),
-    )];
-
-    assert_is_error!(merge_null, MergeKeyError::InvalidMergeValue);
-    assert_is_error!(merge_bool, MergeKeyError::InvalidMergeValue);
-    assert_is_error!(merge_string, MergeKeyError::InvalidMergeValue);
-    assert_is_error!(merge_integer, MergeKeyError::InvalidMergeValue);
-    assert_is_error!(merge_real, MergeKeyError::InvalidMergeValue);
-}
-
-macro_rules! yaml_tagged {
-    [ $tag:expr => $value:expr $(,)? ] => {
-        Value::Tagged(Box::new(serde_yaml::value::TaggedValue {
-            tag: serde_yaml::value::Tag::new($tag),
-            value: $value,
-        }))
-    };
-}
-
-#[test]
-fn test_tagged_value() {
-    let tagged = yaml_tagged!("Date" => Value::String("2022-01-01".into()));
-
-    assert_yaml_idempotent(tagged);
-}
-
-#[test]
-fn test_tagged_value_imposter() {
-    let fake = yaml_hash![
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
-            Value::String("tag".into()),
-        ),
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-            Value::Null,
-        ),
-    ];
-    let fake_false_positive = yaml_tagged!("tag" => Value::Null);
-    let wrong_count_just_tag = yaml_hash![(
-        Value::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
-        Value::String("tag".into()),
-    ),];
-    let wrong_count_just_value = yaml_hash![(
-        Value::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-        Value::Null,
-    ),];
-    let wrong_count_more = yaml_hash![
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
-            Value::String("tag".into()),
-        ),
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-            Value::Null,
-        ),
-        (Value::String("other".into()), Value::Null),
-    ];
-    let wrong_tag_type = yaml_hash![
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into()),
-            Value::Null,
-        ),
-        (
-            Value::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-            Value::Null,
-        ),
-    ];
-
-    assert_eq!(merge_keys_serde(fake).unwrap(), fake_false_positive);
-    assert_yaml_idempotent(wrong_count_just_tag);
-    assert_yaml_idempotent(wrong_count_just_value);
-    assert_yaml_idempotent(wrong_count_more);
-    assert_yaml_idempotent(wrong_tag_type);
-}
-
-#[test]
-fn test_merge_tagged_value() {
-    let hash = Value::Sequence(vec![yaml_hash![
-        (
-            merge_key(),
-            yaml_hash![(
-                Value::Number(15.into()),
-                yaml_tagged!("Tag" => Value::String("s".into())),
-            )],
-        ),
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-    ]]);
-    let expected = Value::Sequence(vec![yaml_hash![
-        (Value::Number(10.into()), Value::Null),
-        (Value::Number(100.into()), Value::String("string".into())),
-        (
-            Value::Number(15.into()),
-            yaml_tagged!("Tag" => Value::String("s".into())),
-        ),
-    ]]);
-
-    assert_eq!(merge_keys_serde(hash).unwrap(), expected);
 }

@@ -1,0 +1,73 @@
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or http://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+
+/*
+ * Include this file after defining:
+ *
+ * - Types required by `test_temmplate.rs.in`
+ * - Constructor function:
+ *   - `yaml_tagged_value(&'static str, Yaml) -> Yaml`
+ */
+
+#[test]
+fn test_tagged_value() {
+    let tagged = yaml_tagged_value("Date", yaml_string("2022-01-01"));
+
+    assert_yaml_idempotent(tagged);
+}
+
+#[test]
+fn test_tagged_value_imposter() {
+    let fake = yaml_hash![
+        (yaml_string(TAGGED_YAML_SMUGGLE_TAG_KEY), yaml_string("tag")),
+        (yaml_string(TAGGED_YAML_SMUGGLE_VALUE_KEY), yaml_null()),
+    ];
+    let fake_false_positive = yaml_tagged_value("tag", yaml_null());
+    let wrong_count_just_tag =
+        yaml_hash![(yaml_string(TAGGED_YAML_SMUGGLE_TAG_KEY), yaml_string("tag"))];
+    let wrong_count_just_value =
+        yaml_hash![(yaml_string(TAGGED_YAML_SMUGGLE_VALUE_KEY), yaml_null())];
+    let wrong_count_more = yaml_hash![
+        (yaml_string(TAGGED_YAML_SMUGGLE_TAG_KEY), yaml_string("tag")),
+        (yaml_string(TAGGED_YAML_SMUGGLE_VALUE_KEY), yaml_null()),
+        (yaml_string("other"), yaml_null()),
+    ];
+    let wrong_tag_type = yaml_hash![
+        (yaml_string(TAGGED_YAML_SMUGGLE_TAG_KEY), yaml_null()),
+        (yaml_string(TAGGED_YAML_SMUGGLE_VALUE_KEY), yaml_null()),
+    ];
+
+    assert_eq!(merge_keys(fake).unwrap(), fake_false_positive);
+    assert_yaml_idempotent(wrong_count_just_tag);
+    assert_yaml_idempotent(wrong_count_just_value);
+    assert_yaml_idempotent(wrong_count_more);
+    assert_yaml_idempotent(wrong_tag_type);
+}
+
+#[test]
+fn test_merge_tagged_value() {
+    let hash = yaml_array(vec![yaml_hash![
+        (
+            merge_key(),
+            yaml_hash![(
+                Value::Number(15.into()),
+                yaml_tagged_value("Tag", yaml_string("s")),
+            )],
+        ),
+        (Value::Number(10.into()), yaml_null()),
+        (Value::Number(100.into()), yaml_string("string")),
+    ]]);
+    let expected = yaml_array(vec![yaml_hash![
+        (Value::Number(10.into()), yaml_null()),
+        (Value::Number(100.into()), yaml_string("string")),
+        (
+            Value::Number(15.into()),
+            yaml_tagged_value("Tag", yaml_string("s")),
+        ),
+    ]]);
+
+    assert_eq!(merge_keys(hash).unwrap(), expected);
+}
