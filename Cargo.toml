@@ -28,4 +28,4 @@ yaml-rust = { version = "~0.10", package = "yaml-rust2" }
 hashbrown = "~0.15.1"
 
 [package.metadata.docs.rs]
-features = [ "saphyr", "serde_yaml", "serde_yml" ]
+features = [ "saphyr", "serde_yaml" ]
