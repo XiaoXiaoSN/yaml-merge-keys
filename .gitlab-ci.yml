@@ -87,6 +87,16 @@ semver-checks:prep:
     variables:
         CHANGELOG_PATH: CHANGELOG.md
 
+semver-checks:features:saphyr:prep:
+    extends:
+        - .rust_stable
+        - .cargo_semver_checks_job
+        - .cargo_build_tags
+        - .rules
+    variables:
+        CARGO_FEATURES: "--features saphyr"
+        CHANGELOG_PATH: CHANGELOG.md
+
 semver-checks:features:serde_yaml:prep:
     extends:
         - .rust_stable
