@@ -1,6 +1,8 @@
 # v0.8.2 (unreleased)
 
   * Add support for the `saphyr` crate.
+  * The `serde_yml` support is deprecated due to the crate being unsound. See
+    https://github.com/rustsec/advisory-db/pull/2397.
 
 # v0.8.1
 
