@@ -4,6 +4,8 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
+#![allow(deprecated)]
+
 use serde_yml::Value;
 
 use crate::merge_keys_serde_yml as merge_keys;
