@@ -1,4 +1,4 @@
-# v0.8.2 (unreleased)
+# v0.8.2
 
   * Add support for the `saphyr` crate.
   * The `serde_yml` support is deprecated due to the crate being unsound. See
