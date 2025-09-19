@@ -2,8 +2,8 @@
 
 set -e
 
-readonly version="0.42.0"
-readonly sha256sum="5b5d6bb09eb4a7609a216799d6ba8542e8275c2c44d141a6e386b2fc0fcb3f00"
+readonly version="0.43.0"
+readonly sha256sum="572a0c2a870601c16f2e2533715851c2575c59957ff366d937e21d0b8fc8eb59"
 readonly filename="cargo-semver-checks-x86_64-unknown-linux-musl.tar.gz"
 
 cd .gitlab
