@@ -28,3 +28,9 @@ branch = master
 target = .gitlab/ci/version-from-changelog
 comment = version-from-changelog semver-checks helper script
 force_type = file
+
+[file "sccache/sccache.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
+commit = bfb5f0d2b6a96fd1ea180fb157f438b284619525
+branch = master
+target = .gitlab/ci/sccache.sh
+comment = sccache download script
