@@ -2,8 +2,8 @@
 
 set -e
 
-readonly version="0.32.7"
-readonly sha256sum="67a61b2b271488e2d0cb718ccec384d0f296703f3c810f80ea5d46484c5d463b"
+readonly version="0.34.1"
+readonly sha256sum="53ce7406f85600d9e5fca539f0b424bc00ff99b7bd5de94a9a5afcc4fe0bddd9"
 readonly filename="cargo-tarpaulin-x86_64-unknown-linux-musl"
 readonly tarball="$filename.tar.gz"
 

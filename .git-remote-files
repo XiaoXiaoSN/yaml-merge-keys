@@ -15,3 +15,9 @@ commit = bfb5f0d2b6a96fd1ea180fb157f438b284619525
 branch = master
 target = .gitlab/ci/cargo-semver-checks.sh
 comment = cargo-semver-checks download script
+
+[file "cargo-tarpaulin/cargo-tarpaulin.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
+commit = bfb5f0d2b6a96fd1ea180fb157f438b284619525
+branch = master
+target = .gitlab/ci/tarpaulin.sh
+comment = cargo-tarpaulin download script
