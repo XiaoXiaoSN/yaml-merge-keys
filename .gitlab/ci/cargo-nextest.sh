@@ -2,9 +2,9 @@
 
 set -e
 
-readonly version="0.9.70"
-readonly sha256sum="c2d76b2608ce7c92d95aa016889498f273ecacbb3fcffb83db3385f643aa1a9a"
-readonly filename="x86_64-unknown-linux-gnu.tar.gz"
+readonly version="0.9.108"
+readonly sha256sum="e95302e5f99544789b3420227de4d21ca7dec962d4b8073af10c851b4802a73e"
+readonly filename="x86_64-unknown-linux-musl.tar.gz"
 
 cd .gitlab
 

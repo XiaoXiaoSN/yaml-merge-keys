@@ -3,3 +3,9 @@ commit = bfb5f0d2b6a96fd1ea180fb157f438b284619525
 branch = master
 target = .gitlab/ci/cargo-audit.sh
 comment = cargo-audit download script
+
+[file "cargo-nexttest/cargo-nexttest.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
+commit = bfb5f0d2b6a96fd1ea180fb157f438b284619525
+branch = master
+target = .gitlab/ci/cargo-nextest.sh
+comment = cargo-nextest download script
