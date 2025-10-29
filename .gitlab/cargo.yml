@@ -26,7 +26,7 @@
         - cargo update $GENERATE_LOCKFILE_ARGS
         - cargo fetch --locked
         - mkdir .cargo
-        - cargo vendor > .cargo/config
+        - cargo vendor > .cargo/config.toml
     cache:
         key: cargo-cache-$CARGO_UPDATE_POLICY
         paths:
