@@ -166,7 +166,7 @@ tarpaulin:test:
     extends:
         - .rust_stable
         - .cargo_tarpaulin_test_job
-        - .cargo_privileged_tags
+        - .cargo_build_tags
         - .rules
     needs:
         - tarpaulin:build
@@ -249,7 +249,7 @@ tarpaulin-features:test:
         - .rust_stable
         - .cargo_all_features
         - .cargo_tarpaulin_test_job
-        - .cargo_privileged_tags
+        - .cargo_build_tags
         - .rules
     needs:
         - tarpaulin-features:build
