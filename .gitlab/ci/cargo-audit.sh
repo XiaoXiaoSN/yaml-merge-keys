@@ -2,8 +2,8 @@
 
 set -e
 
-readonly version="0.21.2"
-readonly sha256sum="422912aa851458bc9bf37a458b75890cb5a4e2a7e5216dcee7df91507fc594d9"
+readonly version="0.22.0"
+readonly sha256sum="0ea7a15f67d5007af5bd18f89be38a90ebd004f149dc36ebfab0aedba24cbb4f"
 readonly basename="cargo-audit-x86_64-unknown-linux-musl-v$version"
 readonly filename="$basename.tgz"
 
