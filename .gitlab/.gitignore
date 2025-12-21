@@ -1,0 +1,12 @@
+# Ignore sha256sum files
+/*.sha256sum
+
+# Ignore archives.
+/*.tgz
+/*.tar.gz
+
+# Ignore tools downloaded by CI scripts.
+/cargo-audit
+/cargo-nextest
+/cargo-tarpaulin
+/sccache
