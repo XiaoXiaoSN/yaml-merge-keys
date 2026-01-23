@@ -1,36 +1,36 @@
 [file "cargo-audit/cargo-audit.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
-commit = 62babd0b9f7eabe1c60798c732d29e4c77ab5e2e
+commit = 22ece4f662aa6911d00a71c012f1a968b57eb366
 branch = master
 target = .gitlab/ci/cargo-audit.sh
 comment = cargo-audit download script
 
 [file "cargo-nexttest/cargo-nexttest.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
-commit = 62babd0b9f7eabe1c60798c732d29e4c77ab5e2e
+commit = 22ece4f662aa6911d00a71c012f1a968b57eb366
 branch = master
 target = .gitlab/ci/cargo-nextest.sh
 comment = cargo-nextest download script
 
 [file "cargo-semver-checks/cargo-semver-checks.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
-commit = 62babd0b9f7eabe1c60798c732d29e4c77ab5e2e
+commit = 22ece4f662aa6911d00a71c012f1a968b57eb366
 branch = master
 target = .gitlab/ci/cargo-semver-checks.sh
 comment = cargo-semver-checks download script
 
 [file "cargo-tarpaulin/cargo-tarpaulin.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
-commit = 62babd0b9f7eabe1c60798c732d29e4c77ab5e2e
+commit = 22ece4f662aa6911d00a71c012f1a968b57eb366
 branch = master
 target = .gitlab/ci/tarpaulin.sh
 comment = cargo-tarpaulin download script
 
 [file "rust/version-from-changelog/version-from-changelog" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
-commit = 62babd0b9f7eabe1c60798c732d29e4c77ab5e2e
+commit = 22ece4f662aa6911d00a71c012f1a968b57eb366
 branch = master
 target = .gitlab/ci/version-from-changelog
 comment = version-from-changelog semver-checks helper script
 force_type = file
 
 [file "sccache/sccache.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
-commit = 62babd0b9f7eabe1c60798c732d29e4c77ab5e2e
+commit = 22ece4f662aa6911d00a71c012f1a968b57eb366
 branch = master
 target = .gitlab/ci/sccache.sh
 comment = sccache download script
