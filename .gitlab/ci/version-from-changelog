@@ -41,10 +41,16 @@ if __name__ == '__main__':
     changelog_verparts = version_parts(changelog_ver)
     crate_verparts = version_parts(crate_ver)
 
+    all_zeroes = True
     bumpname = 'patch'
     for (cl, c, k) in zip(changelog_verparts, crate_verparts, PART_NAMES):
         if cl != c:
             bumpname = k
             break
+        if cl != '0':
+            all_zeroes = False
+
+    if all_zeroes:
+        bumpname = PART_NAMES[0]
 
     print(f'{bumpname}')
