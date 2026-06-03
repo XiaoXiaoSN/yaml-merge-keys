@@ -1,3 +1,7 @@
+# v0.9.0 (unreleased)
+
+  * Remove `serde_yml` support.
+
 # v0.8.2
 
   * Add support for the `saphyr` crate.

@@ -21,7 +21,6 @@ thiserror = "^2"
 
 saphyr = { version = "0.0.6", optional = true }
 serde_yaml = { version = "~0.9.28", optional = true }
-serde_yml = { version = "~0.0.12", optional = true }
 yaml-rust = { version = "~0.10", package = "yaml-rust2" }
 
 # Bump minimum to avoid https://rustsec.org/advisories/RUSTSEC-2024-0402

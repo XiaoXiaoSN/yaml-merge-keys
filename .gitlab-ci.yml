@@ -76,10 +76,7 @@ clippy-features:build:
 .cargo_audit_ignore:
     variables:
         # Ignored advisories
-        #
-        # libyml and serde_yml unsoundness and unmaintained.
-        # Support is deprecated and pending removal.
-        CARGO_AUDIT_ARGS: "--ignore RUSTSEC-2025-0067 --ignore RUSTSEC-2025-0068"
+        CARGO_AUDIT_ARGS: ""
 
 semver-checks:prep:
     extends:

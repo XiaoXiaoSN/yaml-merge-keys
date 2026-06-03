@@ -108,8 +108,6 @@ mod merge_keys;
 mod merge_keys_saphyr;
 #[cfg(feature = "serde_yaml")]
 mod merge_keys_serde_yaml;
-#[cfg(feature = "serde_yml")]
-mod merge_keys_serde_yml;
 
 pub use merge_keys::merge_keys;
 pub use merge_keys::MergeKeyError;
@@ -124,20 +122,9 @@ pub use merge_keys_serde_yaml::merge_keys_serde;
 #[cfg(feature = "serde_yaml")]
 pub use serde_yaml;
 
-#[cfg(feature = "serde_yml")]
-#[deprecated(
-    since = "0.8.2",
-    note = "The serde_yml crate is unsound (https://github.com/rustsec/advisory-db/pull/2397)"
-)]
-pub use merge_keys_serde_yml::merge_keys_serde_yml;
-#[cfg(feature = "serde_yml")]
-pub use serde_yml;
-
 #[cfg(test)]
 mod test;
 #[cfg(all(test, feature = "saphyr"))]
 mod test_saphyr;
 #[cfg(all(test, feature = "serde_yaml"))]
 mod test_serde_yaml;
-#[cfg(all(test, feature = "serde_yml"))]
-mod test_serde_yml;
