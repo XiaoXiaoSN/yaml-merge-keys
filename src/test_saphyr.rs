@@ -47,7 +47,7 @@ fn test_float_constants() {
     let inf = yaml_real(".inf", f64::INFINITY);
     let neg_inf = yaml_real("-.inf", f64::NEG_INFINITY);
 
-    assert_yaml_idempotent(nan);
-    assert_yaml_idempotent(inf);
-    assert_yaml_idempotent(neg_inf);
+    assert_yaml_idempotent(&nan);
+    assert_yaml_idempotent(&inf);
+    assert_yaml_idempotent(&neg_inf);
 }

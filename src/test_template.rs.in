@@ -18,8 +18,8 @@
  *   - `yaml_hash(impl Iterator<Item = (Yaml, Yaml)>) -> Yaml`
  */
 
-fn assert_yaml_idempotent(doc: Yaml) {
-    assert_eq!(merge_keys(doc.clone()).unwrap(), doc);
+fn assert_yaml_idempotent(doc: &Yaml) {
+    assert_eq!(&merge_keys(doc.clone()).unwrap(), doc);
 }
 
 fn merge_key() -> Yaml {
@@ -41,12 +41,12 @@ fn test_ignore_non_containers() {
     let integer = yaml_integer(1234);
     let real = yaml_real("0.02", 0.02);
 
-    assert_yaml_idempotent(null);
-    assert_yaml_idempotent(bool_true);
-    assert_yaml_idempotent(bool_false);
-    assert_yaml_idempotent(string);
-    assert_yaml_idempotent(integer);
-    assert_yaml_idempotent(real);
+    assert_yaml_idempotent(&null);
+    assert_yaml_idempotent(&bool_true);
+    assert_yaml_idempotent(&bool_false);
+    assert_yaml_idempotent(&string);
+    assert_yaml_idempotent(&integer);
+    assert_yaml_idempotent(&real);
 }
 
 #[test]
@@ -57,8 +57,8 @@ fn test_ignore_container_no_merge_keys() {
         (yaml_integer(100), yaml_string("string")),
     ];
 
-    assert_yaml_idempotent(arr);
-    assert_yaml_idempotent(hash);
+    assert_yaml_idempotent(&arr);
+    assert_yaml_idempotent(&hash);
 }
 
 #[test]

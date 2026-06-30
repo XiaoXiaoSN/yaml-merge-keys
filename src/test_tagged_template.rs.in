@@ -16,7 +16,7 @@
 fn test_tagged_value() {
     let tagged = yaml_tagged_value("Date", yaml_string("2022-01-01"));
 
-    assert_yaml_idempotent(tagged);
+    assert_yaml_idempotent(&tagged);
 }
 
 #[test]
@@ -41,10 +41,10 @@ fn test_tagged_value_imposter() {
     ];
 
     assert_eq!(merge_keys(fake).unwrap(), fake_false_positive);
-    assert_yaml_idempotent(wrong_count_just_tag);
-    assert_yaml_idempotent(wrong_count_just_value);
-    assert_yaml_idempotent(wrong_count_more);
-    assert_yaml_idempotent(wrong_tag_type);
+    assert_yaml_idempotent(&wrong_count_just_tag);
+    assert_yaml_idempotent(&wrong_count_just_value);
+    assert_yaml_idempotent(&wrong_count_more);
+    assert_yaml_idempotent(&wrong_tag_type);
 }
 
 #[test]
