@@ -49,8 +49,9 @@ fn yaml_hash(yaml_hash: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
 include!("test_template.rs.in");
 
 fn yaml_tagged_value(tag: &'static str, value: Yaml) -> Yaml {
-    Yaml::Tagged(Box::new(serde_yaml::value::TaggedValue {
-        tag: serde_yaml::value::Tag::new(tag),
+    use serde_yaml::value::{Tag, TaggedValue};
+    Yaml::Tagged(Box::new(TaggedValue {
+        tag: Tag::new(tag),
         value,
     }))
 }
