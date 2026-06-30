@@ -91,12 +91,11 @@ fn as_smuggled_tagged_value(mut hash: Hash) -> Result<(Tag, Value), Hash> {
         && hash.contains_key(&value_key)
         && matches!(hash.get(&tag_key), Some(Yaml::String(_)))
     {
-        let tag = match hash
+        let Yaml::String(tag) = hash
             .remove(&tag_key)
             .expect("tag was checked in the condition")
-        {
-            Yaml::String(tag) => tag,
-            _ => unreachable!("tag value type was checked in the condition"),
+        else {
+            unreachable!("tag value type was checked in the condition")
         };
         let value = hash
             .remove(&value_key)
