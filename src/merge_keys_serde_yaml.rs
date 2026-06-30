@@ -29,7 +29,7 @@ impl From<YamlWrap> for Yaml {
 
 impl From<Yaml> for YamlWrap {
     fn from(yaml: Yaml) -> Self {
-        YamlWrap(yaml)
+        Self(yaml)
     }
 }
 
@@ -38,7 +38,7 @@ pub const TAGGED_YAML_SMUGGLE_VALUE_KEY: &str = "b5282e53-aaaf-4f67-a0b5-d5bb3bd
 
 impl From<Value> for YamlWrap {
     fn from(yaml: Value) -> Self {
-        YamlWrap(match yaml {
+        Self(match yaml {
             Value::Number(yaml_num) => {
                 if let Some(yaml_int) = yaml_num.as_i64() {
                     Yaml::Integer(yaml_int)
@@ -74,7 +74,7 @@ impl From<Value> for YamlWrap {
                         ),
                         (
                             Yaml::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-                            YamlWrap::from(tagged.value).into(),
+                            Self::from(tagged.value).into(),
                         ),
                     ]
                     .into_iter()
@@ -117,15 +117,15 @@ impl From<YamlWrap> for Value {
         match yaml.0 {
             Yaml::Real(yaml_real) => {
                 match serde_yaml::from_str(&yaml_real) {
-                    Ok(yaml_num) => Value::Number(yaml_num),
-                    Err(_) => Value::String(yaml_real),
+                    Ok(yaml_num) => Self::Number(yaml_num),
+                    Err(_) => Self::String(yaml_real),
                 }
             },
-            Yaml::Integer(yaml_int) => Value::Number(yaml_int.into()),
-            Yaml::String(yaml_str) => Value::String(yaml_str),
-            Yaml::Boolean(yaml_bool) => Value::Bool(yaml_bool),
+            Yaml::Integer(yaml_int) => Self::Number(yaml_int.into()),
+            Yaml::String(yaml_str) => Self::String(yaml_str),
+            Yaml::Boolean(yaml_bool) => Self::Bool(yaml_bool),
             Yaml::Array(array) => {
-                Value::Sequence(
+                Self::Sequence(
                     array
                         .into_iter()
                         .map(|item| {
@@ -138,13 +138,13 @@ impl From<YamlWrap> for Value {
             Yaml::Hash(hash) => {
                 match as_smuggled_tagged_value(hash) {
                     Ok((tag, value)) => {
-                        Value::Tagged(Box::new(TaggedValue {
+                        Self::Tagged(Box::new(TaggedValue {
                             tag,
                             value,
                         }))
                     },
                     Err(orig_hash) => {
-                        Value::Mapping(
+                        Self::Mapping(
                             orig_hash
                                 .into_iter()
                                 .map(|(key, value)| {
@@ -158,7 +158,7 @@ impl From<YamlWrap> for Value {
                 }
             },
             Yaml::Alias(_) => unreachable!("alias unsupported"),
-            Yaml::Null => Value::Null,
+            Yaml::Null => Self::Null,
             Yaml::BadValue => unreachable!("bad value"),
         }
     }
