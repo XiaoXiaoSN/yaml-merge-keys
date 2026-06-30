@@ -19,7 +19,11 @@
  */
 
 fn assert_yaml_idempotent(doc: &Yaml) {
-    assert_eq!(&merge_keys(doc.clone()).unwrap(), doc);
+    assert_eq!(
+        &merge_keys(doc.clone()).unwrap(),
+        doc,
+        "Merging a document without merge keys should return an equivalent document",
+    );
 }
 
 fn merge_key() -> Yaml {
