@@ -53,18 +53,18 @@ fn test_merge_tagged_value() {
         (
             merge_key(),
             yaml_hash![(
-                Value::Number(15.into()),
+                Value::Number(15_i32.into()),
                 yaml_tagged_value("Tag", yaml_string("s")),
             )],
         ),
-        (Value::Number(10.into()), yaml_null()),
-        (Value::Number(100.into()), yaml_string("string")),
+        (Value::Number(10_i32.into()), yaml_null()),
+        (Value::Number(100_i32.into()), yaml_string("string")),
     ]]);
     let expected = yaml_array(vec![yaml_hash![
-        (Value::Number(10.into()), yaml_null()),
-        (Value::Number(100.into()), yaml_string("string")),
+        (Value::Number(10_i32.into()), yaml_null()),
+        (Value::Number(100_i32.into()), yaml_string("string")),
         (
-            Value::Number(15.into()),
+            Value::Number(15_i32.into()),
             yaml_tagged_value("Tag", yaml_string("s")),
         ),
     ]]);
