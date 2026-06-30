@@ -43,6 +43,7 @@ fn merge_hashes(mut hash: Hash, rhs: Hash) -> Hash {
 }
 
 /// Merge values together.
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
 fn merge_values(hash: Hash, value: Yaml) -> Result<Hash, MergeKeyError> {
     let merge_values = match value {
         Yaml::Array(arr) => {
@@ -73,6 +74,7 @@ fn merge_values(hash: Hash, value: Yaml) -> Result<Hash, MergeKeyError> {
 }
 
 /// Recurse into a hash and handle items with merge keys in them.
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
 fn merge_hash(hash: Hash) -> Result<Yaml, MergeKeyError> {
     let mut merged_hash = hash
         .into_iter()
@@ -91,6 +93,7 @@ fn merge_hash(hash: Hash) -> Result<Yaml, MergeKeyError> {
 }
 
 /// Recurse into an array and handle items with merge keys in them.
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
 fn merge_array(arr: Array) -> Result<Yaml, MergeKeyError> {
     arr.into_iter()
         .map(merge_keys)

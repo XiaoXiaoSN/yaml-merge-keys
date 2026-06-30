@@ -84,6 +84,7 @@ impl From<Value> for YamlWrap {
     }
 }
 
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
 fn as_smuggled_tagged_value(mut hash: Hash) -> Result<(Tag, Value), Hash> {
     let value_key = Yaml::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into());
     let tag_key = Yaml::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into());
