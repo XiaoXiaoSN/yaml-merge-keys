@@ -102,6 +102,10 @@ fn merge_array(arr: Array) -> Result<Yaml, MergeKeyError> {
 }
 
 /// Handle merge keys in a YAML document.
+///
+/// # Errors
+///
+/// If a merge key contains a value of an invalid type, an error is returned.
 #[inline]
 pub fn merge_keys(doc: Yaml) -> Result<Yaml, MergeKeyError> {
     match doc {

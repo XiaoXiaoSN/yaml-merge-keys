@@ -99,6 +99,10 @@ fn merge_array<'a>(arr: Sequence<'a>) -> Result<Yaml<'a>, MergeKeyError> {
 }
 
 /// Handle merge keys in a YAML document.
+///
+/// # Errors
+///
+/// If a merge key contains a value of an invalid type, an error is returned.
 #[inline]
 pub fn merge_keys_saphyr(doc: Yaml) -> Result<Yaml, MergeKeyError> {
     match doc {

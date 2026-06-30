@@ -165,6 +165,10 @@ impl From<YamlWrap> for Value {
 }
 
 /// Handle merge keys in a serde YAML document.
+///
+/// # Errors
+///
+/// If a merge key contains a value of an invalid type, an error is returned.
 #[inline]
 pub fn merge_keys_serde(doc: Value) -> Result<Value, MergeKeyError> {
     merge_keys(YamlWrap::into_yaml(doc.into()))
