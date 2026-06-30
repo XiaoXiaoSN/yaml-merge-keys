@@ -34,7 +34,7 @@ pub enum MergeKeyError {
 static MERGE_KEY: LazyLock<Yaml> = LazyLock::new(|| Yaml::Value(Scalar::String("<<".into())));
 
 /// Merge two hashes together.
-fn merge_hashes<'a>(mut hash: Mapping<'a>, rhs: Mapping<'a>) -> Mapping<'a> {
+fn merge_hashes<'hash>(mut hash: Mapping<'hash>, rhs: Mapping<'hash>) -> Mapping<'hash> {
     rhs.into_iter().for_each(|(key, value)| {
         hash.entry(key).or_insert(value);
     });
@@ -43,7 +43,10 @@ fn merge_hashes<'a>(mut hash: Mapping<'a>, rhs: Mapping<'a>) -> Mapping<'a> {
 
 /// Merge values together.
 #[expect(clippy::single_call_fn, reason = "isolating logic")]
-fn merge_values<'a>(hash: Mapping<'a>, value: Yaml<'a>) -> Result<Mapping<'a>, MergeKeyError> {
+fn merge_values<'hash>(
+    hash: Mapping<'hash>,
+    value: Yaml<'hash>,
+) -> Result<Mapping<'hash>, MergeKeyError> {
     let merge_values = match value {
         Yaml::Sequence(arr) => {
             let init: Result<Mapping, _> = Ok(Mapping::new());
