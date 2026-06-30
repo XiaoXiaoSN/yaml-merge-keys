@@ -40,11 +40,9 @@ impl From<Value> for YamlWrap {
     fn from(yaml: Value) -> Self {
         Self(match yaml {
             Value::Number(yaml_num) => {
-                if let Some(yaml_int) = yaml_num.as_i64() {
-                    Yaml::Integer(yaml_int)
-                } else {
-                    Yaml::Real(yaml_num.to_string())
-                }
+                yaml_num
+                    .as_i64()
+                    .map_or_else(|| Yaml::Real(yaml_num.to_string()), Yaml::Integer)
             },
             Value::String(yaml_str) => Yaml::String(yaml_str),
             Value::Bool(yaml_bool) => Yaml::Boolean(yaml_bool),
@@ -116,10 +114,8 @@ impl From<YamlWrap> for Value {
     fn from(yaml: YamlWrap) -> Self {
         match yaml.0 {
             Yaml::Real(yaml_real) => {
-                match serde_yaml::from_str(&yaml_real) {
-                    Ok(yaml_num) => Self::Number(yaml_num),
-                    Err(_) => Self::String(yaml_real),
-                }
+                serde_yaml::from_str(&yaml_real)
+                    .map_or_else(|_| Self::String(yaml_real), Self::Number)
             },
             Yaml::Integer(yaml_int) => Self::Number(yaml_int.into()),
             Yaml::String(yaml_str) => Self::String(yaml_str),
