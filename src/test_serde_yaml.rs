@@ -5,6 +5,7 @@
 // except according to those terms.
 
 #![expect(deprecated, reason = "testing deprecated code")]
+#![allow(clippy::panic, reason = "test code")]
 
 use serde_yaml::Value;
 

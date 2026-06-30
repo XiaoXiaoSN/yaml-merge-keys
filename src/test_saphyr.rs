@@ -4,6 +4,8 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
+#![allow(clippy::panic, reason = "test code")]
+
 use saphyr::Scalar;
 
 use crate::merge_keys_saphyr as merge_keys;
