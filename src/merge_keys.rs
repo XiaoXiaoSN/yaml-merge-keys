@@ -60,7 +60,13 @@ fn merge_values(hash: Hash, value: Yaml) -> Result<Hash, MergeKeyError> {
             })?
         },
         Yaml::Hash(merge_hash) => merge_hash,
-        _ => return Err(MergeKeyError::InvalidMergeValue),
+        Yaml::Real(_)
+        | Yaml::Integer(_)
+        | Yaml::String(_)
+        | Yaml::Boolean(_)
+        | Yaml::Alias(_)
+        | Yaml::Null
+        | Yaml::BadValue => return Err(MergeKeyError::InvalidMergeValue),
     };
 
     Ok(merge_hashes(hash, merge_values))
@@ -97,6 +103,12 @@ pub fn merge_keys(doc: Yaml) -> Result<Yaml, MergeKeyError> {
     match doc {
         Yaml::Hash(hash) => merge_hash(hash),
         Yaml::Array(arr) => merge_array(arr),
-        _ => Ok(doc),
+        Yaml::Real(_)
+        | Yaml::Integer(_)
+        | Yaml::String(_)
+        | Yaml::Boolean(_)
+        | Yaml::Alias(_)
+        | Yaml::Null
+        | Yaml::BadValue => Ok(doc),
     }
 }

@@ -59,7 +59,11 @@ fn merge_values<'a>(hash: Mapping<'a>, value: Yaml<'a>) -> Result<Mapping<'a>, M
             })?
         },
         Yaml::Mapping(merge_hash) => merge_hash,
-        _ => return Err(MergeKeyError::InvalidMergeValue),
+        Yaml::Representation(..)
+        | Yaml::Value(_)
+        | Yaml::Tagged(..)
+        | Yaml::Alias(_)
+        | Yaml::BadValue => return Err(MergeKeyError::InvalidMergeValue),
     };
 
     Ok(merge_hashes(hash, merge_values))
@@ -96,6 +100,10 @@ pub fn merge_keys_saphyr(doc: Yaml) -> Result<Yaml, MergeKeyError> {
     match doc {
         Yaml::Mapping(hash) => merge_hash(hash),
         Yaml::Sequence(arr) => merge_array(arr),
-        _ => Ok(doc),
+        Yaml::Representation(..)
+        | Yaml::Value(_)
+        | Yaml::Tagged(..)
+        | Yaml::Alias(_)
+        | Yaml::BadValue => Ok(doc),
     }
 }
