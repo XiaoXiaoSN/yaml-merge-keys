@@ -99,6 +99,7 @@ fn merge_array(arr: Array) -> Result<Yaml, MergeKeyError> {
 }
 
 /// Handle merge keys in a YAML document.
+#[inline]
 pub fn merge_keys(doc: Yaml) -> Result<Yaml, MergeKeyError> {
     match doc {
         Yaml::Hash(hash) => merge_hash(hash),

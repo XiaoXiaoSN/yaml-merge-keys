@@ -96,6 +96,7 @@ fn merge_array<'a>(arr: Sequence<'a>) -> Result<Yaml<'a>, MergeKeyError> {
 }
 
 /// Handle merge keys in a YAML document.
+#[inline]
 pub fn merge_keys_saphyr(doc: Yaml) -> Result<Yaml, MergeKeyError> {
     match doc {
         Yaml::Mapping(hash) => merge_hash(hash),

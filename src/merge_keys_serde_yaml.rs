@@ -21,6 +21,7 @@ impl YamlWrap {
 }
 
 impl From<YamlWrap> for Yaml {
+    #[inline]
     fn from(yaml: YamlWrap) -> Self {
         yaml.0
     }
@@ -108,6 +109,7 @@ fn as_smuggled_tagged_value(mut hash: Hash) -> Result<(Tag, Value), Hash> {
 }
 
 impl From<YamlWrap> for Value {
+    #[inline]
     fn from(yaml: YamlWrap) -> Self {
         match yaml.0 {
             Yaml::Real(f) => {
@@ -159,6 +161,7 @@ impl From<YamlWrap> for Value {
 }
 
 /// Handle merge keys in a serde YAML document.
+#[inline]
 pub fn merge_keys_serde(doc: Value) -> Result<Value, MergeKeyError> {
     merge_keys(YamlWrap::into_yaml(doc.into()))
         .map(YamlWrap)
