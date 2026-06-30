@@ -140,9 +140,10 @@ impl From<YamlWrap> for Value {
                             value,
                         }))
                     },
-                    Err(hash) => {
+                    Err(orig_hash) => {
                         Value::Mapping(
-                            hash.into_iter()
+                            orig_hash
+                                .into_iter()
                                 .map(|(k, v)| {
                                     let key: YamlWrap = k.into();
                                     let value: YamlWrap = v.into();

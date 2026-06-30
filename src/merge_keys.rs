@@ -50,9 +50,9 @@ fn merge_values(hash: Hash, value: Yaml) -> Result<Hash, MergeKeyError> {
 
             arr.into_iter().fold(init, |res_hash, item| {
                 // Merge in the next item.
-                let res_hash = res_hash?;
+                let prev_hash = res_hash?;
                 if let Yaml::Hash(next_hash) = item {
-                    Ok(merge_hashes(res_hash, next_hash))
+                    Ok(merge_hashes(prev_hash, next_hash))
                 } else {
                     // Non-hash values at this level are not allowed.
                     Err(MergeKeyError::InvalidMergeValue)
@@ -74,19 +74,19 @@ fn merge_values(hash: Hash, value: Yaml) -> Result<Hash, MergeKeyError> {
 
 /// Recurse into a hash and handle items with merge keys in them.
 fn merge_hash(hash: Hash) -> Result<Yaml, MergeKeyError> {
-    let mut hash = hash
+    let mut merged_hash = hash
         .into_iter()
         // First handle any merge keys in the key or value...
         .map(|(key, value)| {
-            let key = merge_keys(key)?;
-            merge_keys(value).map(|value| (key, value))
+            let merged_key = merge_keys(key)?;
+            merge_keys(value).map(|merged_value| (merged_key, merged_value))
         })
         .collect::<Result<Hash, _>>()?;
 
-    if let Some(merge_value) = hash.remove(&MERGE_KEY) {
-        merge_values(hash, merge_value).map(Yaml::Hash)
+    if let Some(merge_value) = merged_hash.remove(&MERGE_KEY) {
+        merge_values(merged_hash, merge_value).map(Yaml::Hash)
     } else {
-        Ok(Yaml::Hash(hash))
+        Ok(Yaml::Hash(merged_hash))
     }
 }
 
