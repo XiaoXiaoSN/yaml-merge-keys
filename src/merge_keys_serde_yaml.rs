@@ -84,6 +84,7 @@ impl From<Value> for YamlWrap {
     }
 }
 
+#[expect(clippy::expect_used, reason = "internal logic guarantees")]
 #[expect(clippy::single_call_fn, reason = "isolating logic")]
 #[expect(clippy::unreachable, reason = "internal logic guarantees")]
 fn as_smuggled_tagged_value(mut hash: Hash) -> Result<(Tag, Value), Hash> {
