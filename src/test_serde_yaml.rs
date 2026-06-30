@@ -22,28 +22,28 @@ fn yaml_null() -> Yaml {
     Yaml::Null
 }
 
-fn yaml_boolean(b: bool) -> Yaml {
-    Yaml::Bool(b)
+fn yaml_boolean(yaml_bool: bool) -> Yaml {
+    Yaml::Bool(yaml_bool)
 }
 
-fn yaml_string(s: &'static str) -> Yaml {
-    Yaml::String(s.into())
+fn yaml_string(yaml_str: &'static str) -> Yaml {
+    Yaml::String(yaml_str.into())
 }
 
-fn yaml_integer(i: i64) -> Yaml {
-    Yaml::Number(i.into())
+fn yaml_integer(yaml_int: i64) -> Yaml {
+    Yaml::Number(yaml_int.into())
 }
 
-fn yaml_real(_: &'static str, r: f64) -> Yaml {
-    Yaml::Number(r.into())
+fn yaml_real(_: &'static str, yaml_real: f64) -> Yaml {
+    Yaml::Number(yaml_real.into())
 }
 
-fn yaml_array(ts: Vec<Yaml>) -> Yaml {
-    Yaml::Sequence(ts)
+fn yaml_array(yaml_arr: Vec<Yaml>) -> Yaml {
+    Yaml::Sequence(yaml_arr)
 }
 
-fn yaml_hash(ts: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
-    Yaml::Mapping(ts.collect())
+fn yaml_hash(yaml_hash: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
+    Yaml::Mapping(yaml_hash.collect())
 }
 
 include!("test_template.rs.in");

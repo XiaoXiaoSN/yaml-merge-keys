@@ -39,15 +39,15 @@ pub(crate) const TAGGED_YAML_SMUGGLE_VALUE_KEY: &str = "b5282e53-aaaf-4f67-a0b5-
 impl From<Value> for YamlWrap {
     fn from(yaml: Value) -> Self {
         YamlWrap(match yaml {
-            Value::Number(n) => {
-                if let Some(i) = n.as_i64() {
-                    Yaml::Integer(i)
+            Value::Number(yaml_num) => {
+                if let Some(yaml_int) = yaml_num.as_i64() {
+                    Yaml::Integer(yaml_int)
                 } else {
-                    Yaml::Real(n.to_string())
+                    Yaml::Real(yaml_num.to_string())
                 }
             },
-            Value::String(s) => Yaml::String(s),
-            Value::Bool(s) => Yaml::Boolean(s),
+            Value::String(yaml_str) => Yaml::String(yaml_str),
+            Value::Bool(yaml_bool) => Yaml::Boolean(yaml_bool),
             Value::Sequence(seq) => {
                 Yaml::Array(
                     seq.into_iter()
@@ -59,7 +59,9 @@ impl From<Value> for YamlWrap {
             Value::Mapping(map) => {
                 Yaml::Hash(
                     map.into_iter()
-                        .map(|(k, v)| (Self::into_yaml(k.into()), Self::into_yaml(v.into())))
+                        .map(|(key, value)| {
+                            (Self::into_yaml(key.into()), Self::into_yaml(value.into()))
+                        })
                         .collect(),
                 )
             },
@@ -113,15 +115,15 @@ impl From<YamlWrap> for Value {
     #[inline]
     fn from(yaml: YamlWrap) -> Self {
         match yaml.0 {
-            Yaml::Real(f) => {
-                match serde_yaml::from_str(&f) {
-                    Ok(f) => Value::Number(f),
-                    Err(_) => Value::String(f),
+            Yaml::Real(yaml_real) => {
+                match serde_yaml::from_str(&yaml_real) {
+                    Ok(yaml_num) => Value::Number(yaml_num),
+                    Err(_) => Value::String(yaml_real),
                 }
             },
-            Yaml::Integer(i) => Value::Number(i.into()),
-            Yaml::String(s) => Value::String(s),
-            Yaml::Boolean(b) => Value::Bool(b),
+            Yaml::Integer(yaml_int) => Value::Number(yaml_int.into()),
+            Yaml::String(yaml_str) => Value::String(yaml_str),
+            Yaml::Boolean(yaml_bool) => Value::Bool(yaml_bool),
             Yaml::Array(array) => {
                 Value::Sequence(
                     array
@@ -145,10 +147,10 @@ impl From<YamlWrap> for Value {
                         Value::Mapping(
                             orig_hash
                                 .into_iter()
-                                .map(|(k, v)| {
-                                    let key: YamlWrap = k.into();
-                                    let value: YamlWrap = v.into();
-                                    (key.into(), value.into())
+                                .map(|(key, value)| {
+                                    let wrap_key: YamlWrap = key.into();
+                                    let wrap_value: YamlWrap = value.into();
+                                    (wrap_key.into(), wrap_value.into())
                                 })
                                 .collect(),
                         )
