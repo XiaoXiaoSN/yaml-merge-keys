@@ -50,14 +50,13 @@ fn merge_values(hash: Hash, value: Yaml) -> Result<Hash, MergeKeyError> {
 
             arr.into_iter().fold(init, |res_hash, item| {
                 // Merge in the next item.
-                res_hash.and_then(move |res_hash| {
-                    if let Yaml::Hash(next_hash) = item {
-                        Ok(merge_hashes(res_hash, next_hash))
-                    } else {
-                        // Non-hash values at this level are not allowed.
-                        Err(MergeKeyError::InvalidMergeValue)
-                    }
-                })
+                let res_hash = res_hash?;
+                if let Yaml::Hash(next_hash) = item {
+                    Ok(merge_hashes(res_hash, next_hash))
+                } else {
+                    // Non-hash values at this level are not allowed.
+                    Err(MergeKeyError::InvalidMergeValue)
+                }
             })?
         },
         Yaml::Hash(merge_hash) => merge_hash,
@@ -73,7 +72,8 @@ fn merge_hash(hash: Hash) -> Result<Yaml, MergeKeyError> {
         .into_iter()
         // First handle any merge keys in the key or value...
         .map(|(key, value)| {
-            merge_keys(key).and_then(|key| merge_keys(value).map(|value| (key, value)))
+            let key = merge_keys(key)?;
+            merge_keys(value).map(|value| (key, value))
         })
         .collect::<Result<Hash, _>>()?;
 

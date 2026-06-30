@@ -49,14 +49,13 @@ fn merge_values<'a>(hash: Mapping<'a>, value: Yaml<'a>) -> Result<Mapping<'a>, M
 
             arr.into_iter().fold(init, |res_hash, item| {
                 // Merge in the next item.
-                res_hash.and_then(move |res_hash| {
-                    if let Yaml::Mapping(next_hash) = item {
-                        Ok(merge_hashes(res_hash, next_hash))
-                    } else {
-                        // Non-hash values at this level are not allowed.
-                        Err(MergeKeyError::InvalidMergeValue)
-                    }
-                })
+                let res_hash = res_hash?;
+                if let Yaml::Mapping(next_hash) = item {
+                    Ok(merge_hashes(res_hash, next_hash))
+                } else {
+                    // Non-hash values at this level are not allowed.
+                    Err(MergeKeyError::InvalidMergeValue)
+                }
             })?
         },
         Yaml::Mapping(merge_hash) => merge_hash,
@@ -72,8 +71,8 @@ fn merge_hash<'a>(hash: Mapping<'a>) -> Result<Yaml<'a>, MergeKeyError> {
         .into_iter()
         // First handle any merge keys in the key or value...
         .map(|(key, value)| {
-            merge_keys_saphyr(key)
-                .and_then(|key| merge_keys_saphyr(value).map(|value| (key, value)))
+            let key = merge_keys_saphyr(key)?;
+            merge_keys_saphyr(value).map(|value| (key, value))
         })
         .collect::<Result<Mapping, _>>()?;
 
