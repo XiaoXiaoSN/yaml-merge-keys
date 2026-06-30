@@ -291,6 +291,7 @@ fn test_yaml_spec_examples() {
 
 macro_rules! assert_is_error {
     ( $doc:expr, $kind:path ) => {
+        #[expect(clippy::let_underscore_untyped, reason = "unused variable")]
         let _ = merge_keys($doc).unwrap_err();
 
         /* XXX: irrefutable
