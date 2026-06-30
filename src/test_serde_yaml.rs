@@ -18,11 +18,11 @@ use crate::merge_keys_serde_yaml::{TAGGED_YAML_SMUGGLE_TAG_KEY, TAGGED_YAML_SMUG
 // Test template interface.
 type Yaml = Value;
 
-fn yaml_null() -> Yaml {
+const fn yaml_null() -> Yaml {
     Yaml::Null
 }
 
-fn yaml_boolean(yaml_bool: bool) -> Yaml {
+const fn yaml_boolean(yaml_bool: bool) -> Yaml {
     Yaml::Bool(yaml_bool)
 }
 
@@ -38,7 +38,7 @@ fn yaml_real(_: &'static str, yaml_real: f64) -> Yaml {
     Yaml::Number(yaml_real.into())
 }
 
-fn yaml_array(yaml_arr: Vec<Yaml>) -> Yaml {
+const fn yaml_array(yaml_arr: Vec<Yaml>) -> Yaml {
     Yaml::Sequence(yaml_arr)
 }
 

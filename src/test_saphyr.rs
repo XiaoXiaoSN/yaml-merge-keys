@@ -15,11 +15,11 @@ use crate::merge_keys_saphyr as merge_keys;
 // Test template interface.
 type Yaml = saphyr::Yaml<'static>;
 
-fn yaml_null() -> Yaml {
+const fn yaml_null() -> Yaml {
     Yaml::Value(Scalar::Null)
 }
 
-fn yaml_boolean(yaml_bool: bool) -> Yaml {
+const fn yaml_boolean(yaml_bool: bool) -> Yaml {
     Yaml::Value(Scalar::Boolean(yaml_bool))
 }
 
@@ -27,7 +27,7 @@ fn yaml_string(yaml_str: &'static str) -> Yaml {
     Yaml::Value(Scalar::String(yaml_str.into()))
 }
 
-fn yaml_integer(yaml_int: i64) -> Yaml {
+const fn yaml_integer(yaml_int: i64) -> Yaml {
     Yaml::Value(Scalar::Integer(yaml_int))
 }
 
@@ -35,7 +35,7 @@ fn yaml_real(_: &'static str, yaml_real: f64) -> Yaml {
     Yaml::Value(Scalar::FloatingPoint(yaml_real.into()))
 }
 
-fn yaml_array(yaml_arr: Vec<Yaml>) -> Yaml {
+const fn yaml_array(yaml_arr: Vec<Yaml>) -> Yaml {
     Yaml::Sequence(yaml_arr)
 }
 
