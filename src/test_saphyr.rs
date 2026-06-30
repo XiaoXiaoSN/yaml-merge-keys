@@ -6,6 +6,10 @@
 
 #![allow(clippy::panic, reason = "test code")]
 #![allow(clippy::redundant_test_prefix, reason = "preferred style")]
+#![allow(
+    clippy::tests_outside_test_module,
+    reason = "https://github.com/rust-lang/rust-clippy/issues/16476"
+)]
 #![allow(clippy::unwrap_used, reason = "test code")]
 
 use saphyr::Scalar;
