@@ -72,7 +72,7 @@ fn merge_values<'a>(hash: Mapping<'a>, value: Yaml<'a>) -> Result<Mapping<'a>, M
 
 /// Recurse into a hash and handle items with merge keys in them.
 #[expect(clippy::single_call_fn, reason = "isolating logic")]
-fn merge_hash<'a>(hash: Mapping<'a>) -> Result<Yaml<'a>, MergeKeyError> {
+fn merge_hash(hash: Mapping) -> Result<Yaml, MergeKeyError> {
     let mut merged_hash = hash
         .into_iter()
         // First handle any merge keys in the key or value...
@@ -91,7 +91,7 @@ fn merge_hash<'a>(hash: Mapping<'a>) -> Result<Yaml<'a>, MergeKeyError> {
 
 /// Recurse into an array and handle items with merge keys in them.
 #[expect(clippy::single_call_fn, reason = "isolating logic")]
-fn merge_array<'a>(arr: Sequence<'a>) -> Result<Yaml<'a>, MergeKeyError> {
+fn merge_array(arr: Sequence) -> Result<Yaml, MergeKeyError> {
     arr.into_iter()
         .map(merge_keys_saphyr)
         .collect::<Result<Sequence, _>>()
