@@ -5,6 +5,7 @@
 // except according to those terms.
 
 #![allow(clippy::panic, reason = "test code")]
+#![allow(clippy::redundant_test_prefix, reason = "preferred style")]
 
 use yaml_rust::Yaml;
 

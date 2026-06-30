@@ -6,6 +6,7 @@
 
 #![expect(deprecated, reason = "testing deprecated code")]
 #![allow(clippy::panic, reason = "test code")]
+#![allow(clippy::redundant_test_prefix, reason = "preferred style")]
 
 use serde_yaml::Value;
 
