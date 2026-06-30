@@ -4,7 +4,7 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-//! YAML Merge Keys
+//! YAML Merge Keys.
 //!
 //! The YAML Merge Key extension is not supported by the core YAML crate, but can be implemented
 //! after parsing. This crate transforms a parsed YAML document and merges dictionaries together.
