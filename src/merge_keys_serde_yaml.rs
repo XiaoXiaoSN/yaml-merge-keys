@@ -33,8 +33,8 @@ impl From<Yaml> for YamlWrap {
     }
 }
 
-pub(crate) const TAGGED_YAML_SMUGGLE_TAG_KEY: &str = "70235535-46bb-46f9-b535-31596b77733f";
-pub(crate) const TAGGED_YAML_SMUGGLE_VALUE_KEY: &str = "b5282e53-aaaf-4f67-a0b5-d5bb3bd0d4d2";
+pub const TAGGED_YAML_SMUGGLE_TAG_KEY: &str = "70235535-46bb-46f9-b535-31596b77733f";
+pub const TAGGED_YAML_SMUGGLE_VALUE_KEY: &str = "b5282e53-aaaf-4f67-a0b5-d5bb3bd0d4d2";
 
 impl From<Value> for YamlWrap {
     fn from(yaml: Value) -> Self {
