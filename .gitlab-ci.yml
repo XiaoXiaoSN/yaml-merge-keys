@@ -13,7 +13,7 @@ stages:
     - publish
 
 .rust_minimum:
-    image: "rust:1.70"
+    image: "rust:1.85"
 
     variables:
         CARGO_UPDATE_POLICY: newest
