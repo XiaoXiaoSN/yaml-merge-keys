@@ -1,4 +1,4 @@
-# v0.9.0 (unreleased)
+# v0.9.0
 
   * Remove `serde_yml` support.
   * Update `saphyr` to 0.0.12.
