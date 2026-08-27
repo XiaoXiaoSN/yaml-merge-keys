@@ -2,15 +2,16 @@
 
 set -e
 
-readonly version="0.34.1"
+# https://github.com/xd009642/tarpaulin/releases
+readonly version="0.37.2"
 
 case "$( uname -s )-$(uname -m)" in
     Linux-aarch64)
-        sha256sum="860b0c5b579a948e4dc227284edc008219d27943b43255c077987a91aa6e3e6f"
+        sha256sum="f94bfd24784134d03b61872d0f52f192325a9a2b0511d09fab37acb84e65a603"
         platform="aarch64-unknown-linux-musl"
         ;;
     Linux-x86_64)
-        sha256sum="53ce7406f85600d9e5fca539f0b424bc00ff99b7bd5de94a9a5afcc4fe0bddd9"
+        sha256sum="837dc54d21da101e96e888c6f6680d25f3c06554b0614880ea385cdf68cd5173"
         platform="x86_64-unknown-linux-musl"
         ;;
     *)
