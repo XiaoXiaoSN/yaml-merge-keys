@@ -11,7 +11,7 @@ target = .gitlab/ci/cargo-nextest.sh
 comment = cargo-nextest download script
 
 [file "cargo-semver-checks/cargo-semver-checks.sh" from "https://gitlab.kitware.com/utils/ci-scripts.git"]
-commit = 22ece4f662aa6911d00a71c012f1a968b57eb366
+commit = 9f578c73257afc64388ca40fefa63371212d30fc
 branch = master
 target = .gitlab/ci/cargo-semver-checks.sh
 comment = cargo-semver-checks download script
