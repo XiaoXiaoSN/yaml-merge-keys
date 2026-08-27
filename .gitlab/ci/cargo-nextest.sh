@@ -2,8 +2,9 @@
 
 set -e
 
-readonly version="0.9.108"
-readonly sha256sum="e95302e5f99544789b3420227de4d21ca7dec962d4b8073af10c851b4802a73e"
+# https://github.com/nextest-rs/nextest/releases
+readonly version="0.9.143"
+readonly sha256sum="6d891c18105ec2d33f6e441a4f92b7ccab47ba263e22055c8bb66884243f3389"
 readonly filename="x86_64-unknown-linux-musl.tar.gz"
 
 cd .gitlab

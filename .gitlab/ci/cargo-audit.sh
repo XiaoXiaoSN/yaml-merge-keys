@@ -2,8 +2,9 @@
 
 set -e
 
-readonly version="0.22.0"
-readonly sha256sum="0ea7a15f67d5007af5bd18f89be38a90ebd004f149dc36ebfab0aedba24cbb4f"
+# https://github.com/rustsec/rustsec/releases
+readonly version="0.22.2"
+readonly sha256sum="7fb9497f8594b389e5fce5ef9b92db08432996895b2e0c5a0167a69ed445c428"
 readonly basename="cargo-audit-x86_64-unknown-linux-musl-v$version"
 readonly filename="$basename.tgz"
 
