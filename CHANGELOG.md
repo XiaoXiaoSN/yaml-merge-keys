@@ -2,6 +2,7 @@
 
   * Remove `serde_yml` support.
   * Update `saphyr` to 0.0.12.
+  * Bump MSRV to 1.85 (`saphyr` support uses Rust 2024).
 
 # v0.8.2
 
