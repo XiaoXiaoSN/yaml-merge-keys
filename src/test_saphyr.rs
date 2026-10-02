@@ -4,8 +4,6 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-use std::f64;
-
 use saphyr::Scalar;
 
 use crate::merge_keys_saphyr as merge_keys;
