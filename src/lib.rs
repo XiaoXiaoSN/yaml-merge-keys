@@ -72,6 +72,7 @@
 //!
 //! // Using `serde_yaml` is also supported with the feature.
 //! #[cfg(feature = "serde_yaml")]
+//! #[expect(deprecated)]
 //! {
 //!     use yaml_merge_keys::merge_keys_serde;
 //!
@@ -124,6 +125,7 @@ mod merge_keys;
 #[cfg(feature = "saphyr")]
 mod merge_keys_saphyr;
 #[cfg(feature = "serde_yaml")]
+#[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
 mod merge_keys_serde_yaml;
 
 pub use merge_keys::merge_keys;
@@ -135,8 +137,11 @@ pub use merge_keys_saphyr::merge_keys_saphyr;
 pub use saphyr;
 
 #[cfg(feature = "serde_yaml")]
+#[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
+#[expect(deprecated)]
 pub use merge_keys_serde_yaml::merge_keys_serde;
 #[cfg(feature = "serde_yaml")]
+#[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
 pub use serde_yaml;
 
 #[cfg(test)]
