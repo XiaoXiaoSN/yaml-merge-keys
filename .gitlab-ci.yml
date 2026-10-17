@@ -76,7 +76,10 @@ clippy-features:build:
 .cargo_audit_ignore:
     variables:
         # Ignored advisories
-        CARGO_AUDIT_ARGS: ""
+        # RUSTSEC-2024-0449: `unsafe-yaml` is a dependency of serde_yaml which
+        #                    is unmaintained. `serde_yaml` support is now
+        #                    deprecated.
+        CARGO_AUDIT_ARGS: "--ignore RUSTSEC-2024-0449"
 
 semver-checks:prep:
     extends:
