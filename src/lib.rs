@@ -12,14 +12,17 @@
 //! # Usage
 //!
 //! This crate provides a function which implements the [YAML Merge Key extension]. Given a YAML
-//! document from `yaml-rust` (or `serde_yaml` with the `serde_yaml` feature), it will return
-//! a YAML document with the merge keys removed and merged into their owning dictionaries.
+//! document from `yaml-rust` (or `saphyr` with the `saphyr` feature and `serde_yaml` with the
+//! `serde_yaml` feature), it will return a YAML document with the merge keys removed and merged
+//! into their owning dictionaries.
 //!
 //! ```rust
 //! # extern crate yaml_rust;
 //! # extern crate yaml_merge_keys;
 //! # #[cfg(feature = "serde_yaml")]
 //! # extern crate serde_yaml;
+//! # #[cfg(feature = "saphyr")]
+//! # extern crate saphyr;
 //! use yaml_rust::YamlLoader;
 //! use yaml_merge_keys::merge_keys;
 //!
@@ -53,8 +56,23 @@
 //! // The keys have been merged.
 //! assert_eq!(merged_keys, merged_yaml);
 //!
+//! // Using `saphyr` is also supported with the feature.
+//! #[cfg(feature = "saphyr")]
+//! {
+//!     use yaml_merge_keys::merge_keys_saphyr;
+//!     use saphyr::LoadableYamlNode;
+//!
+//!     let raw_yaml = saphyr::Yaml::load_from_str(raw).unwrap().pop().unwrap();
+//!     let merged_yaml: saphyr::Yaml = saphyr::Yaml::load_from_str(merged).unwrap().pop().unwrap();
+//!
+//!     let merged_keys = merge_keys_saphyr(raw_yaml).unwrap();
+//!
+//!     assert_eq!(merged_keys, merged_yaml);
+//! }
+//!
 //! // Using `serde_yaml` is also supported with the feature.
 //! #[cfg(feature = "serde_yaml")]
+//! #[expect(deprecated)]
 //! {
 //!     use yaml_merge_keys::merge_keys_serde;
 //!
@@ -107,6 +125,7 @@ mod merge_keys;
 #[cfg(feature = "saphyr")]
 mod merge_keys_saphyr;
 #[cfg(feature = "serde_yaml")]
+#[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
 mod merge_keys_serde_yaml;
 
 pub use merge_keys::merge_keys;
@@ -118,8 +137,11 @@ pub use merge_keys_saphyr::merge_keys_saphyr;
 pub use saphyr;
 
 #[cfg(feature = "serde_yaml")]
+#[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
+#[expect(deprecated)]
 pub use merge_keys_serde_yaml::merge_keys_serde;
 #[cfg(feature = "serde_yaml")]
+#[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
 pub use serde_yaml;
 
 #[cfg(test)]
