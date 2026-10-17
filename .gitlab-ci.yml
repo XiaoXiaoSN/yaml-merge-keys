@@ -10,6 +10,7 @@ stages:
     - prep
     - build
     - test
+    - advice
     - publish
 
 .rust_minimum:
