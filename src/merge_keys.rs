@@ -4,7 +4,8 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-use lazy_static::lazy_static;
+use std::sync::LazyLock;
+
 use thiserror::Error;
 use yaml_rust::yaml::{Array, Hash};
 use yaml_rust::Yaml;
@@ -30,10 +31,8 @@ pub enum MergeKeyError {
     // XXX: If adding a new error case, update the test suite to expect the only error case.
 }
 
-lazy_static! {
-    /// The name of the key to use for merge data.
-    static ref MERGE_KEY: Yaml = Yaml::String("<<".into());
-}
+/// The name of the key to use for merge data.
+static MERGE_KEY: LazyLock<Yaml> = LazyLock::new(|| Yaml::String("<<".into()));
 
 /// Merge two hashes together.
 fn merge_hashes(mut hash: Hash, rhs: Hash) -> Hash {

@@ -16,7 +16,6 @@ edition = "2024"
 rust-version = "1.85"
 
 [dependencies]
-lazy_static = "^1.1"
 thiserror = "^2"
 
 saphyr = { version = "0.0.12", optional = true }
