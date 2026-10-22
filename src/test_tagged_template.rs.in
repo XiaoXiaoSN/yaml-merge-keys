@@ -16,7 +16,7 @@
 fn test_tagged_value() {
     let tagged = yaml_tagged_value("Date", yaml_string("2022-01-01"));
 
-    assert_yaml_idempotent(tagged);
+    assert_yaml_idempotent(&tagged);
 }
 
 #[test]
@@ -41,10 +41,10 @@ fn test_tagged_value_imposter() {
     ];
 
     assert_eq!(merge_keys(fake).unwrap(), fake_false_positive);
-    assert_yaml_idempotent(wrong_count_just_tag);
-    assert_yaml_idempotent(wrong_count_just_value);
-    assert_yaml_idempotent(wrong_count_more);
-    assert_yaml_idempotent(wrong_tag_type);
+    assert_yaml_idempotent(&wrong_count_just_tag);
+    assert_yaml_idempotent(&wrong_count_just_value);
+    assert_yaml_idempotent(&wrong_count_more);
+    assert_yaml_idempotent(&wrong_tag_type);
 }
 
 #[test]
@@ -53,18 +53,18 @@ fn test_merge_tagged_value() {
         (
             merge_key(),
             yaml_hash![(
-                Value::Number(15.into()),
+                Value::Number(15_i32.into()),
                 yaml_tagged_value("Tag", yaml_string("s")),
             )],
         ),
-        (Value::Number(10.into()), yaml_null()),
-        (Value::Number(100.into()), yaml_string("string")),
+        (Value::Number(10_i32.into()), yaml_null()),
+        (Value::Number(100_i32.into()), yaml_string("string")),
     ]]);
     let expected = yaml_array(vec![yaml_hash![
-        (Value::Number(10.into()), yaml_null()),
-        (Value::Number(100.into()), yaml_string("string")),
+        (Value::Number(10_i32.into()), yaml_null()),
+        (Value::Number(100_i32.into()), yaml_string("string")),
         (
-            Value::Number(15.into()),
+            Value::Number(15_i32.into()),
             yaml_tagged_value("Tag", yaml_string("s")),
         ),
     ]]);

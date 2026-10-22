@@ -34,7 +34,7 @@ pub enum MergeKeyError {
 static MERGE_KEY: LazyLock<Yaml> = LazyLock::new(|| Yaml::Value(Scalar::String("<<".into())));
 
 /// Merge two hashes together.
-fn merge_hashes<'a>(mut hash: Mapping<'a>, rhs: Mapping<'a>) -> Mapping<'a> {
+fn merge_hashes<'hash>(mut hash: Mapping<'hash>, rhs: Mapping<'hash>) -> Mapping<'hash> {
     rhs.into_iter().for_each(|(key, value)| {
         hash.entry(key).or_insert(value);
     });
@@ -42,50 +42,59 @@ fn merge_hashes<'a>(mut hash: Mapping<'a>, rhs: Mapping<'a>) -> Mapping<'a> {
 }
 
 /// Merge values together.
-fn merge_values<'a>(hash: Mapping<'a>, value: Yaml<'a>) -> Result<Mapping<'a>, MergeKeyError> {
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
+fn merge_values<'hash>(
+    hash: Mapping<'hash>,
+    value: Yaml<'hash>,
+) -> Result<Mapping<'hash>, MergeKeyError> {
     let merge_values = match value {
         Yaml::Sequence(arr) => {
             let init: Result<Mapping, _> = Ok(Mapping::new());
 
             arr.into_iter().fold(init, |res_hash, item| {
                 // Merge in the next item.
-                res_hash.and_then(move |res_hash| {
-                    if let Yaml::Mapping(next_hash) = item {
-                        Ok(merge_hashes(res_hash, next_hash))
-                    } else {
-                        // Non-hash values at this level are not allowed.
-                        Err(MergeKeyError::InvalidMergeValue)
-                    }
-                })
+                let prev_hash = res_hash?;
+                if let Yaml::Mapping(next_hash) = item {
+                    Ok(merge_hashes(prev_hash, next_hash))
+                } else {
+                    // Non-hash values at this level are not allowed.
+                    Err(MergeKeyError::InvalidMergeValue)
+                }
             })?
         },
         Yaml::Mapping(merge_hash) => merge_hash,
-        _ => return Err(MergeKeyError::InvalidMergeValue),
+        Yaml::Representation(..)
+        | Yaml::Value(_)
+        | Yaml::Tagged(..)
+        | Yaml::Alias(_)
+        | Yaml::BadValue => return Err(MergeKeyError::InvalidMergeValue),
     };
 
     Ok(merge_hashes(hash, merge_values))
 }
 
 /// Recurse into a hash and handle items with merge keys in them.
-fn merge_hash<'a>(hash: Mapping<'a>) -> Result<Yaml<'a>, MergeKeyError> {
-    let mut hash = hash
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
+fn merge_hash(hash: Mapping) -> Result<Yaml, MergeKeyError> {
+    let mut merged_hash = hash
         .into_iter()
         // First handle any merge keys in the key or value...
         .map(|(key, value)| {
-            merge_keys_saphyr(key)
-                .and_then(|key| merge_keys_saphyr(value).map(|value| (key, value)))
+            let merged_key = merge_keys_saphyr(key)?;
+            merge_keys_saphyr(value).map(|merged_value| (merged_key, merged_value))
         })
         .collect::<Result<Mapping, _>>()?;
 
-    if let Some(merge_value) = hash.remove(&MERGE_KEY) {
-        merge_values(hash, merge_value).map(Yaml::Mapping)
+    if let Some(merge_value) = merged_hash.remove(&MERGE_KEY) {
+        merge_values(merged_hash, merge_value).map(Yaml::Mapping)
     } else {
-        Ok(Yaml::Mapping(hash))
+        Ok(Yaml::Mapping(merged_hash))
     }
 }
 
 /// Recurse into an array and handle items with merge keys in them.
-fn merge_array<'a>(arr: Sequence<'a>) -> Result<Yaml<'a>, MergeKeyError> {
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
+fn merge_array(arr: Sequence) -> Result<Yaml, MergeKeyError> {
     arr.into_iter()
         .map(merge_keys_saphyr)
         .collect::<Result<Sequence, _>>()
@@ -93,10 +102,19 @@ fn merge_array<'a>(arr: Sequence<'a>) -> Result<Yaml<'a>, MergeKeyError> {
 }
 
 /// Handle merge keys in a YAML document.
+///
+/// # Errors
+///
+/// If a merge key contains a value of an invalid type, an error is returned.
+#[inline]
 pub fn merge_keys_saphyr(doc: Yaml) -> Result<Yaml, MergeKeyError> {
     match doc {
         Yaml::Mapping(hash) => merge_hash(hash),
         Yaml::Sequence(arr) => merge_array(arr),
-        _ => Ok(doc),
+        Yaml::Representation(..)
+        | Yaml::Value(_)
+        | Yaml::Tagged(..)
+        | Yaml::Alias(_)
+        | Yaml::BadValue => Ok(doc),
     }
 }

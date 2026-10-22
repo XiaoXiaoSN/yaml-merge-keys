@@ -43,6 +43,7 @@ fn merge_hashes(mut hash: Hash, rhs: Hash) -> Hash {
 }
 
 /// Merge values together.
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
 fn merge_values(hash: Hash, value: Yaml) -> Result<Hash, MergeKeyError> {
     let merge_values = match value {
         Yaml::Array(arr) => {
@@ -50,41 +51,49 @@ fn merge_values(hash: Hash, value: Yaml) -> Result<Hash, MergeKeyError> {
 
             arr.into_iter().fold(init, |res_hash, item| {
                 // Merge in the next item.
-                res_hash.and_then(move |res_hash| {
-                    if let Yaml::Hash(next_hash) = item {
-                        Ok(merge_hashes(res_hash, next_hash))
-                    } else {
-                        // Non-hash values at this level are not allowed.
-                        Err(MergeKeyError::InvalidMergeValue)
-                    }
-                })
+                let prev_hash = res_hash?;
+                if let Yaml::Hash(next_hash) = item {
+                    Ok(merge_hashes(prev_hash, next_hash))
+                } else {
+                    // Non-hash values at this level are not allowed.
+                    Err(MergeKeyError::InvalidMergeValue)
+                }
             })?
         },
         Yaml::Hash(merge_hash) => merge_hash,
-        _ => return Err(MergeKeyError::InvalidMergeValue),
+        Yaml::Real(_)
+        | Yaml::Integer(_)
+        | Yaml::String(_)
+        | Yaml::Boolean(_)
+        | Yaml::Alias(_)
+        | Yaml::Null
+        | Yaml::BadValue => return Err(MergeKeyError::InvalidMergeValue),
     };
 
     Ok(merge_hashes(hash, merge_values))
 }
 
 /// Recurse into a hash and handle items with merge keys in them.
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
 fn merge_hash(hash: Hash) -> Result<Yaml, MergeKeyError> {
-    let mut hash = hash
+    let mut merged_hash = hash
         .into_iter()
         // First handle any merge keys in the key or value...
         .map(|(key, value)| {
-            merge_keys(key).and_then(|key| merge_keys(value).map(|value| (key, value)))
+            let merged_key = merge_keys(key)?;
+            merge_keys(value).map(|merged_value| (merged_key, merged_value))
         })
         .collect::<Result<Hash, _>>()?;
 
-    if let Some(merge_value) = hash.remove(&MERGE_KEY) {
-        merge_values(hash, merge_value).map(Yaml::Hash)
+    if let Some(merge_value) = merged_hash.remove(&MERGE_KEY) {
+        merge_values(merged_hash, merge_value).map(Yaml::Hash)
     } else {
-        Ok(Yaml::Hash(hash))
+        Ok(Yaml::Hash(merged_hash))
     }
 }
 
 /// Recurse into an array and handle items with merge keys in them.
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
 fn merge_array(arr: Array) -> Result<Yaml, MergeKeyError> {
     arr.into_iter()
         .map(merge_keys)
@@ -93,10 +102,21 @@ fn merge_array(arr: Array) -> Result<Yaml, MergeKeyError> {
 }
 
 /// Handle merge keys in a YAML document.
+///
+/// # Errors
+///
+/// If a merge key contains a value of an invalid type, an error is returned.
+#[inline]
 pub fn merge_keys(doc: Yaml) -> Result<Yaml, MergeKeyError> {
     match doc {
         Yaml::Hash(hash) => merge_hash(hash),
         Yaml::Array(arr) => merge_array(arr),
-        _ => Ok(doc),
+        Yaml::Real(_)
+        | Yaml::Integer(_)
+        | Yaml::String(_)
+        | Yaml::Boolean(_)
+        | Yaml::Alias(_)
+        | Yaml::Null
+        | Yaml::BadValue => Ok(doc),
     }
 }

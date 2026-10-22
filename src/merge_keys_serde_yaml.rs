@@ -21,6 +21,7 @@ impl YamlWrap {
 }
 
 impl From<YamlWrap> for Yaml {
+    #[inline]
     fn from(yaml: YamlWrap) -> Self {
         yaml.0
     }
@@ -28,25 +29,23 @@ impl From<YamlWrap> for Yaml {
 
 impl From<Yaml> for YamlWrap {
     fn from(yaml: Yaml) -> Self {
-        YamlWrap(yaml)
+        Self(yaml)
     }
 }
 
-pub(crate) const TAGGED_YAML_SMUGGLE_TAG_KEY: &str = "70235535-46bb-46f9-b535-31596b77733f";
-pub(crate) const TAGGED_YAML_SMUGGLE_VALUE_KEY: &str = "b5282e53-aaaf-4f67-a0b5-d5bb3bd0d4d2";
+pub const TAGGED_YAML_SMUGGLE_TAG_KEY: &str = "70235535-46bb-46f9-b535-31596b77733f";
+pub const TAGGED_YAML_SMUGGLE_VALUE_KEY: &str = "b5282e53-aaaf-4f67-a0b5-d5bb3bd0d4d2";
 
 impl From<Value> for YamlWrap {
     fn from(yaml: Value) -> Self {
-        YamlWrap(match yaml {
-            Value::Number(n) => {
-                if let Some(i) = n.as_i64() {
-                    Yaml::Integer(i)
-                } else {
-                    Yaml::Real(n.to_string())
-                }
+        Self(match yaml {
+            Value::Number(yaml_num) => {
+                yaml_num
+                    .as_i64()
+                    .map_or_else(|| Yaml::Real(yaml_num.to_string()), Yaml::Integer)
             },
-            Value::String(s) => Yaml::String(s),
-            Value::Bool(s) => Yaml::Boolean(s),
+            Value::String(yaml_str) => Yaml::String(yaml_str),
+            Value::Bool(yaml_bool) => Yaml::Boolean(yaml_bool),
             Value::Sequence(seq) => {
                 Yaml::Array(
                     seq.into_iter()
@@ -58,7 +57,9 @@ impl From<Value> for YamlWrap {
             Value::Mapping(map) => {
                 Yaml::Hash(
                     map.into_iter()
-                        .map(|(k, v)| (Self::into_yaml(k.into()), Self::into_yaml(v.into())))
+                        .map(|(key, value)| {
+                            (Self::into_yaml(key.into()), Self::into_yaml(value.into()))
+                        })
                         .collect(),
                 )
             },
@@ -71,7 +72,7 @@ impl From<Value> for YamlWrap {
                         ),
                         (
                             Yaml::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into()),
-                            YamlWrap::from(tagged.value).into(),
+                            Self::from(tagged.value).into(),
                         ),
                     ]
                     .into_iter()
@@ -83,6 +84,9 @@ impl From<Value> for YamlWrap {
     }
 }
 
+#[expect(clippy::expect_used, reason = "internal logic guarantees")]
+#[expect(clippy::single_call_fn, reason = "isolating logic")]
+#[expect(clippy::unreachable, reason = "internal logic guarantees")]
 fn as_smuggled_tagged_value(mut hash: Hash) -> Result<(Tag, Value), Hash> {
     let value_key = Yaml::String(TAGGED_YAML_SMUGGLE_VALUE_KEY.into());
     let tag_key = Yaml::String(TAGGED_YAML_SMUGGLE_TAG_KEY.into());
@@ -91,12 +95,11 @@ fn as_smuggled_tagged_value(mut hash: Hash) -> Result<(Tag, Value), Hash> {
         && hash.contains_key(&value_key)
         && matches!(hash.get(&tag_key), Some(Yaml::String(_)))
     {
-        let tag = match hash
+        let Yaml::String(tag) = hash
             .remove(&tag_key)
             .expect("tag was checked in the condition")
-        {
-            Yaml::String(tag) => tag,
-            _ => unreachable!("tag value type was checked in the condition"),
+        else {
+            unreachable!("tag value type was checked in the condition")
         };
         let value = hash
             .remove(&value_key)
@@ -109,19 +112,19 @@ fn as_smuggled_tagged_value(mut hash: Hash) -> Result<(Tag, Value), Hash> {
 }
 
 impl From<YamlWrap> for Value {
+    #[inline]
+    #[expect(clippy::unreachable, reason = "internal logic guarantees")]
     fn from(yaml: YamlWrap) -> Self {
         match yaml.0 {
-            Yaml::Real(f) => {
-                match serde_yaml::from_str(&f) {
-                    Ok(f) => Value::Number(f),
-                    Err(_) => Value::String(f),
-                }
+            Yaml::Real(yaml_real) => {
+                serde_yaml::from_str(&yaml_real)
+                    .map_or_else(|_| Self::String(yaml_real), Self::Number)
             },
-            Yaml::Integer(i) => Value::Number(i.into()),
-            Yaml::String(s) => Value::String(s),
-            Yaml::Boolean(b) => Value::Bool(b),
+            Yaml::Integer(yaml_int) => Self::Number(yaml_int.into()),
+            Yaml::String(yaml_str) => Self::String(yaml_str),
+            Yaml::Boolean(yaml_bool) => Self::Bool(yaml_bool),
             Yaml::Array(array) => {
-                Value::Sequence(
+                Self::Sequence(
                     array
                         .into_iter()
                         .map(|item| {
@@ -134,18 +137,19 @@ impl From<YamlWrap> for Value {
             Yaml::Hash(hash) => {
                 match as_smuggled_tagged_value(hash) {
                     Ok((tag, value)) => {
-                        Value::Tagged(Box::new(TaggedValue {
+                        Self::Tagged(Box::new(TaggedValue {
                             tag,
                             value,
                         }))
                     },
-                    Err(hash) => {
-                        Value::Mapping(
-                            hash.into_iter()
-                                .map(|(k, v)| {
-                                    let key: YamlWrap = k.into();
-                                    let value: YamlWrap = v.into();
-                                    (key.into(), value.into())
+                    Err(orig_hash) => {
+                        Self::Mapping(
+                            orig_hash
+                                .into_iter()
+                                .map(|(key, value)| {
+                                    let wrap_key: YamlWrap = key.into();
+                                    let wrap_value: YamlWrap = value.into();
+                                    (wrap_key.into(), wrap_value.into())
                                 })
                                 .collect(),
                         )
@@ -153,13 +157,18 @@ impl From<YamlWrap> for Value {
                 }
             },
             Yaml::Alias(_) => unreachable!("alias unsupported"),
-            Yaml::Null => Value::Null,
+            Yaml::Null => Self::Null,
             Yaml::BadValue => unreachable!("bad value"),
         }
     }
 }
 
 /// Handle merge keys in a serde YAML document.
+///
+/// # Errors
+///
+/// If a merge key contains a value of an invalid type, an error is returned.
+#[inline]
 pub fn merge_keys_serde(doc: Value) -> Result<Value, MergeKeyError> {
     merge_keys(YamlWrap::into_yaml(doc.into()))
         .map(YamlWrap)

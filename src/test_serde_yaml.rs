@@ -5,6 +5,13 @@
 // except according to those terms.
 
 #![expect(deprecated, reason = "testing deprecated code")]
+#![allow(clippy::panic, reason = "test code")]
+#![allow(clippy::redundant_test_prefix, reason = "preferred style")]
+#![allow(
+    clippy::tests_outside_test_module,
+    reason = "https://github.com/rust-lang/rust-clippy/issues/16476"
+)]
+#![allow(clippy::unwrap_used, reason = "test code")]
 
 use serde_yaml::Value;
 
@@ -15,39 +22,40 @@ use crate::merge_keys_serde_yaml::{TAGGED_YAML_SMUGGLE_TAG_KEY, TAGGED_YAML_SMUG
 // Test template interface.
 type Yaml = Value;
 
-fn yaml_null() -> Yaml {
+const fn yaml_null() -> Yaml {
     Yaml::Null
 }
 
-fn yaml_boolean(b: bool) -> Yaml {
-    Yaml::Bool(b)
+const fn yaml_boolean(yaml_bool: bool) -> Yaml {
+    Yaml::Bool(yaml_bool)
 }
 
-fn yaml_string(s: &'static str) -> Yaml {
-    Yaml::String(s.into())
+fn yaml_string(yaml_str: &'static str) -> Yaml {
+    Yaml::String(yaml_str.into())
 }
 
-fn yaml_integer(i: i64) -> Yaml {
-    Yaml::Number(i.into())
+fn yaml_integer(yaml_int: i64) -> Yaml {
+    Yaml::Number(yaml_int.into())
 }
 
-fn yaml_real(_: &'static str, r: f64) -> Yaml {
-    Yaml::Number(r.into())
+fn yaml_real(_: &'static str, yaml_real: f64) -> Yaml {
+    Yaml::Number(yaml_real.into())
 }
 
-fn yaml_array(ts: Vec<Yaml>) -> Yaml {
-    Yaml::Sequence(ts)
+const fn yaml_array(yaml_arr: Vec<Yaml>) -> Yaml {
+    Yaml::Sequence(yaml_arr)
 }
 
-fn yaml_hash(ts: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
-    Yaml::Mapping(ts.collect())
+fn yaml_hash(yaml_hash: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
+    Yaml::Mapping(yaml_hash.collect())
 }
 
 include!("test_template.rs.in");
 
 fn yaml_tagged_value(tag: &'static str, value: Yaml) -> Yaml {
-    Yaml::Tagged(Box::new(serde_yaml::value::TaggedValue {
-        tag: serde_yaml::value::Tag::new(tag),
+    use serde_yaml::value::{Tag, TaggedValue};
+    Yaml::Tagged(Box::new(TaggedValue {
+        tag: Tag::new(tag),
         value,
     }))
 }
@@ -60,7 +68,7 @@ fn test_float_constants() {
     let inf = serde_yaml::from_str(".inf").unwrap();
     let neg_inf = serde_yaml::from_str("-.inf").unwrap();
 
-    assert_yaml_idempotent(nan);
-    assert_yaml_idempotent(inf);
-    assert_yaml_idempotent(neg_inf);
+    assert_yaml_idempotent(&nan);
+    assert_yaml_idempotent(&inf);
+    assert_yaml_idempotent(&neg_inf);
 }

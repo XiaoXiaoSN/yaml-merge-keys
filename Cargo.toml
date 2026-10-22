@@ -8,12 +8,33 @@ Implementation of the YAML merge key extension.
 
 http://yaml.org/type/merge.html
 """
+categories = [
+    "config",
+]
 repository = "https://gitlab.kitware.com/utils/rust-yaml-merge-keys"
 documentation = "https://docs.rs/yaml-merge-keys/~0.9"
 readme = "README.md"
 keywords = ["yaml"]
 edition = "2024"
 rust-version = "1.85"
+
+[lints.clippy]
+correctness = { level = "warn", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+restriction = { level = "warn", priority = -2 }
+nursery = { level = "warn", priority = -3 }
+
+arbitrary_source_item_ordering = "allow"
+blanket_clippy_restriction_lints = "allow"
+implicit_return = "allow"
+pub_use = "allow"
+question_mark_used = "allow"
+separated_literal_suffix = "allow"
 
 [dependencies]
 thiserror = "^2"

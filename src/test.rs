@@ -4,6 +4,10 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
+#![allow(clippy::panic, reason = "test code")]
+#![allow(clippy::redundant_test_prefix, reason = "preferred style")]
+#![allow(clippy::unwrap_used, reason = "test code")]
+
 use yaml_rust::Yaml;
 
 use crate::merge_keys;
@@ -12,28 +16,28 @@ fn yaml_null() -> Yaml {
     Yaml::Null
 }
 
-fn yaml_boolean(b: bool) -> Yaml {
-    Yaml::Boolean(b)
+fn yaml_boolean(yaml_bool: bool) -> Yaml {
+    Yaml::Boolean(yaml_bool)
 }
 
-fn yaml_string(s: &'static str) -> Yaml {
-    Yaml::String(s.into())
+fn yaml_string(yaml_str: &'static str) -> Yaml {
+    Yaml::String(yaml_str.into())
 }
 
-fn yaml_integer(i: i64) -> Yaml {
-    Yaml::Integer(i)
+fn yaml_integer(yaml_int: i64) -> Yaml {
+    Yaml::Integer(yaml_int)
 }
 
-fn yaml_real(rs: &'static str, _: f64) -> Yaml {
-    Yaml::Real(rs.into())
+fn yaml_real(yaml_real_str: &'static str, _: f64) -> Yaml {
+    Yaml::Real(yaml_real_str.into())
 }
 
-fn yaml_array(ts: Vec<Yaml>) -> Yaml {
-    Yaml::Array(ts)
+fn yaml_array(yaml_arr: Vec<Yaml>) -> Yaml {
+    Yaml::Array(yaml_arr)
 }
 
-fn yaml_hash(ts: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
-    Yaml::Hash(ts.collect())
+fn yaml_hash(yaml_hash: impl Iterator<Item = (Yaml, Yaml)>) -> Yaml {
+    Yaml::Hash(yaml_hash.collect())
 }
 
 include!("test_template.rs.in");
