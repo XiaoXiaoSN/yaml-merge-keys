@@ -4,7 +4,8 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-use lazy_static::lazy_static;
+use std::sync::LazyLock;
+
 use saphyr::{Mapping, Scalar, Sequence, Yaml};
 use thiserror::Error;
 
@@ -29,10 +30,8 @@ pub enum MergeKeyError {
     // XXX: If adding a new error case, update the test suite to expect the only error case.
 }
 
-lazy_static! {
-    /// The name of the key to use for merge data.
-    static ref MERGE_KEY: Yaml<'static> = Yaml::Value(Scalar::String("<<".into()));
-}
+/// The name of the key to use for merge data.
+static MERGE_KEY: LazyLock<Yaml> = LazyLock::new(|| Yaml::Value(Scalar::String("<<".into())));
 
 /// Merge two hashes together.
 fn merge_hashes<'a>(mut hash: Mapping<'a>, rhs: Mapping<'a>) -> Mapping<'a> {
