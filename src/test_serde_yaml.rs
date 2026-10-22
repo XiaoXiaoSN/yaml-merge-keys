@@ -4,7 +4,7 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-#![expect(deprecated)]
+#![expect(deprecated, reason = "testing deprecated code")]
 
 use serde_yaml::Value;
 
