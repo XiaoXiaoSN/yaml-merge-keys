@@ -1,4 +1,4 @@
-# v0.9.1 (unreleased)
+# v0.9.1
 
   * Deprecate `serde_yaml` support. It has been unmaintained since 2024.
 
