@@ -61,12 +61,11 @@ item: {before: 0, <<: [*mid, {x: 9, z: 4}], after: 5}",
     let item = merged.get("item").unwrap();
     let expected: Value = yaml_serde::from_str("{before: 0, after: 5, y: 3, x: 1, z: 4}").unwrap();
     assert_eq!(item, &expected);
-    assert!(
-        item.as_mapping()
-            .unwrap()
-            .keys()
-            .eq(expected.as_mapping().unwrap().keys())
-    );
+    assert!(item
+        .as_mapping()
+        .unwrap()
+        .keys()
+        .eq(expected.as_mapping().unwrap().keys()));
 }
 
 #[test]

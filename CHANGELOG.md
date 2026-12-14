@@ -1,6 +1,6 @@
 # Unreleased
 
-  * Add `merge_keys_yaml_serde` behind the optional `yaml_serde` feature.
+  * Add support for the `yaml_serde` crate.
 
 # v0.9.1
 

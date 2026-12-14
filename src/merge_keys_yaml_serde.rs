@@ -8,18 +8,15 @@ use yaml_serde::{Mapping, Value};
 
 use crate::MergeKeyError;
 
-/// Resolve merge keys in a `yaml_serde` document, including nested merge sources.
-/// Explicit keys take precedence, followed by sources in sequence order.
+/// Handle merge keys in a `yaml_serde` document.
 ///
 /// # Errors
 ///
-/// Returns [`MergeKeyError::InvalidMergeValue`] for anything other than a mapping
-/// or a sequence of mappings under a merge key.
+/// If a merge key contains a value of an invalid type, an error is returned.
 #[inline]
 pub fn merge_keys_yaml_serde(doc: Value) -> Result<Value, MergeKeyError> {
     match doc {
         Value::Mapping(map) => {
-            // Resolve aliases containing their own merge keys before inserting their entries.
             let mut result = Mapping::with_capacity(map.len());
             for (key, value) in map {
                 result.insert(merge_keys_yaml_serde(key)?, merge_keys_yaml_serde(value)?);
@@ -50,7 +47,6 @@ pub fn merge_keys_yaml_serde(doc: Value) -> Result<Value, MergeKeyError> {
     }
 }
 
-/// Fill missing keys from a single merge source.
 fn merge_source(target: &mut Mapping, source: Value) -> Result<(), MergeKeyError> {
     let Value::Mapping(map) = source else {
         return Err(MergeKeyError::InvalidMergeValue);

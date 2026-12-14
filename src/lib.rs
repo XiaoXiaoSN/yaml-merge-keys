@@ -12,14 +12,17 @@
 //! # Usage
 //!
 //! This crate provides a function which implements the [YAML Merge Key extension]. Given a YAML
-//! document from `yaml-rust`, it merges keys into their owning dictionaries. Enable the
-//! corresponding feature for `saphyr`, `yaml_serde`, or the deprecated `serde_yaml` backend.
+//! document from `yaml-rust` (or `saphyr` with the `saphyr` feature, `serde_yaml` with the
+//! `serde_yaml` feature, or `yaml_serde` with the `yaml_serde` feature), it will return a YAML document
+//! with the merge keys removed and merged into their owning dictionaries.
 //!
 //! ```rust
 //! # extern crate yaml_rust;
 //! # extern crate yaml_merge_keys;
 //! # #[cfg(feature = "serde_yaml")]
 //! # extern crate serde_yaml;
+//! # #[cfg(feature = "yaml_serde")]
+//! # extern crate yaml_serde;
 //! # #[cfg(feature = "saphyr")]
 //! # extern crate saphyr;
 //! use yaml_rust::YamlLoader;
@@ -69,16 +72,7 @@
 //!     assert_eq!(merged_keys, merged_yaml);
 //! }
 //!
-//! #[cfg(feature = "yaml_serde")]
-//! {
-//!     use yaml_merge_keys::{merge_keys_yaml_serde, yaml_serde};
-//!
-//!     let doc = yaml_serde::from_str(raw).unwrap();
-//!     let expected: yaml_serde::Value = yaml_serde::from_str(merged).unwrap();
-//!     assert_eq!(merge_keys_yaml_serde(doc).unwrap(), expected);
-//! }
-//!
-//! // Legacy support for `serde_yaml`.
+//! // Using `serde_yaml` is also supported with the feature.
 //! #[cfg(feature = "serde_yaml")]
 //! #[expect(deprecated)]
 //! {
@@ -88,6 +82,19 @@
 //!     let merged_yaml: serde_yaml::Value = serde_yaml::from_str(merged).unwrap();
 //!
 //!     let merged_keys = merge_keys_serde(raw_yaml).unwrap();
+//!
+//!     assert_eq!(merged_keys, merged_yaml);
+//! }
+//!
+//! // Using `yaml_serde` is also supported with the feature.
+//! #[cfg(feature = "yaml_serde")]
+//! {
+//!     use yaml_merge_keys::merge_keys_yaml_serde;
+//!
+//!     let raw_yaml = yaml_serde::from_str(raw).unwrap();
+//!     let merged_yaml: yaml_serde::Value = yaml_serde::from_str(merged).unwrap();
+//!
+//!     let merged_keys = merge_keys_yaml_serde(raw_yaml).unwrap();
 //!
 //!     assert_eq!(merged_keys, merged_yaml);
 //! }
@@ -136,11 +143,10 @@ mod merge_keys_saphyr;
 #[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
 mod merge_keys_serde_yaml;
 #[cfg(feature = "yaml_serde")]
-/// Native merge support for `yaml_serde` values.
 mod merge_keys_yaml_serde;
 
-pub use merge_keys::MergeKeyError;
 pub use merge_keys::merge_keys;
+pub use merge_keys::MergeKeyError;
 
 #[cfg(feature = "saphyr")]
 pub use merge_keys_saphyr::merge_keys_saphyr;
