@@ -12,15 +12,17 @@
 //! # Usage
 //!
 //! This crate provides a function which implements the [YAML Merge Key extension]. Given a YAML
-//! document from `yaml-rust` (or `saphyr` with the `saphyr` feature and `serde_yaml` with the
-//! `serde_yaml` feature), it will return a YAML document with the merge keys removed and merged
-//! into their owning dictionaries.
+//! document from `yaml-rust` (or `saphyr` with the `saphyr` feature, `serde_yaml` with the
+//! `serde_yaml` feature, or `yaml_serde` with the `yaml_serde` feature), it will return a YAML document
+//! with the merge keys removed and merged into their owning dictionaries.
 //!
 //! ```rust
 //! # extern crate yaml_rust;
 //! # extern crate yaml_merge_keys;
 //! # #[cfg(feature = "serde_yaml")]
 //! # extern crate serde_yaml;
+//! # #[cfg(feature = "yaml_serde")]
+//! # extern crate yaml_serde;
 //! # #[cfg(feature = "saphyr")]
 //! # extern crate saphyr;
 //! use yaml_rust::YamlLoader;
@@ -83,6 +85,19 @@
 //!
 //!     assert_eq!(merged_keys, merged_yaml);
 //! }
+//!
+//! // Using `yaml_serde` is also supported with the feature.
+//! #[cfg(feature = "yaml_serde")]
+//! {
+//!     use yaml_merge_keys::merge_keys_yaml_serde;
+//!
+//!     let raw_yaml = yaml_serde::from_str(raw).unwrap();
+//!     let merged_yaml: yaml_serde::Value = yaml_serde::from_str(merged).unwrap();
+//!
+//!     let merged_keys = merge_keys_yaml_serde(raw_yaml).unwrap();
+//!
+//!     assert_eq!(merged_keys, merged_yaml);
+//! }
 //! ```
 //!
 //! [YAML Merge Key extension]: http://yaml.org/type/merge.html
@@ -127,6 +142,8 @@ mod merge_keys_saphyr;
 #[cfg(feature = "serde_yaml")]
 #[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
 mod merge_keys_serde_yaml;
+#[cfg(feature = "yaml_serde")]
+mod merge_keys_yaml_serde;
 
 pub use merge_keys::merge_keys;
 pub use merge_keys::MergeKeyError;
@@ -144,9 +161,16 @@ pub use merge_keys_serde_yaml::merge_keys_serde;
 #[deprecated(since = "0.9.1", note = "serde_yaml is unmaintained")]
 pub use serde_yaml;
 
+#[cfg(feature = "yaml_serde")]
+pub use merge_keys_yaml_serde::merge_keys_yaml_serde;
+#[cfg(feature = "yaml_serde")]
+pub use yaml_serde;
+
 #[cfg(test)]
 mod test;
 #[cfg(all(test, feature = "saphyr"))]
 mod test_saphyr;
 #[cfg(all(test, feature = "serde_yaml"))]
 mod test_serde_yaml;
+#[cfg(all(test, feature = "yaml_serde"))]
+mod test_yaml_serde;

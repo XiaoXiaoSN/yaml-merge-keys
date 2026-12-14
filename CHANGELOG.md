@@ -1,3 +1,7 @@
+# Unreleased
+
+  * Add support for the `yaml_serde` crate.
+
 # v0.9.1
 
   * Deprecate `serde_yaml` support. It has been unmaintained since 2024.
