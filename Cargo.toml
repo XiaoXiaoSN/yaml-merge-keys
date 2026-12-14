@@ -41,10 +41,11 @@ thiserror = "^2"
 
 saphyr = { version = "0.0.12", optional = true }
 serde_yaml = { version = "~0.9.28", optional = true }
+yaml_serde = { version = "0.10.7", optional = true }
 yaml-rust = { version = "~0.10", package = "yaml-rust2" }
 
 # Bump minimum to avoid https://rustsec.org/advisories/RUSTSEC-2024-0402
 hashbrown = "~0.15.1"
 
 [package.metadata.docs.rs]
-features = [ "saphyr", "serde_yaml" ]
+features = [ "saphyr", "serde_yaml", "yaml_serde" ]

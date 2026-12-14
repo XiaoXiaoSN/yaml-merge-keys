@@ -1,3 +1,7 @@
+# Unreleased
+
+  * Add `merge_keys_yaml_serde` behind the optional `yaml_serde` feature.
+
 # v0.9.1
 
   * Deprecate `serde_yaml` support. It has been unmaintained since 2024.
